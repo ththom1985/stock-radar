@@ -202,7 +202,7 @@
  "_meta": {
   "schema": "stock-radar-options-gex-cache",
   "schema_version": 1,
-  "written_at": "2026-12-01T11:57:01+00:00",
+  "written_at": "2026-12-02T07:25:20+00:00",
   "refreshed": 5
  },
  "GWW": {
@@ -12023,50 +12023,50 @@
   "expiration_count": 4
  },
  "PR": {
-  "score": 50.3,
-  "direction": "dampening",
-  "net_gex_usd_per_1pct": 1193114.39,
-  "gex_to_market_cap": 6.549e-05,
-  "contract_rows_used": 96,
+  "score": 50.0,
+  "direction": "amplifying",
+  "net_gex_usd_per_1pct": -15050.16,
+  "gex_to_market_cap": -8e-07,
+  "contract_rows_used": 14,
   "gamma_walls": [
    {
-    "strike": 25.0,
-    "gex_usd_per_1pct": 419004.44
-   },
-   {
-    "strike": 23.0,
-    "gex_usd_per_1pct": 210407.29
+    "strike": 12.0,
+    "gex_usd_per_1pct": -14582.43
    },
    {
     "strike": 24.0,
-    "gex_usd_per_1pct": 144924.2
+    "gex_usd_per_1pct": -171.43
    },
    {
-    "strike": 26.0,
-    "gex_usd_per_1pct": 130431.27
+    "strike": 13.0,
+    "gex_usd_per_1pct": -149.48
+   },
+   {
+    "strike": 8.0,
+    "gex_usd_per_1pct": -118.03
+   },
+   {
+    "strike": 18.0,
+    "gex_usd_per_1pct": 20.7
    },
    {
     "strike": 27.0,
-    "gex_usd_per_1pct": 116545.43
+    "gex_usd_per_1pct": -17.03
    },
    {
-    "strike": 20.0,
-    "gex_usd_per_1pct": 90298.35
+    "strike": 28.0,
+    "gex_usd_per_1pct": -16.08
    },
    {
-    "strike": 22.0,
-    "gex_usd_per_1pct": 56269.27
-   },
-   {
-    "strike": 17.0,
-    "gex_usd_per_1pct": 50223.25
+    "strike": 29.0,
+    "gex_usd_per_1pct": -15.41
    }
   ],
   "method": "Black-Scholes gamma × open interest × 100 shares × spot² × 1%; calls positive, puts negative as a dealer-position proxy",
   "limitations": "Yahoo open interest/IV can be delayed; dealer sign is assumed, zero-DTE intraday changes and customer positioning are not observable",
   "source": "Yahoo Finance options via yfinance",
-  "fetched_at": "2026-11-14T09:09:44+00:00",
-  "last_success_at": "2026-11-14T09:09:44+00:00",
+  "fetched_at": "2026-12-02T07:25:20+00:00",
+  "last_success_at": "2026-12-02T07:25:20+00:00",
   "expected_delay": "provider dependent; not exchange-certified real time",
   "expiration_count": 3
  },
@@ -12184,25 +12184,33 @@
  "OVV": {
   "score": 50.0,
   "direction": "amplifying",
-  "net_gex_usd_per_1pct": -765.47,
-  "gex_to_market_cap": -4e-08,
-  "contract_rows_used": 9,
+  "net_gex_usd_per_1pct": -246.9,
+  "gex_to_market_cap": -1e-08,
+  "contract_rows_used": 11,
   "gamma_walls": [
    {
     "strike": 42.0,
-    "gex_usd_per_1pct": -420.61
+    "gex_usd_per_1pct": -433.4
+   },
+   {
+    "strike": 33.0,
+    "gex_usd_per_1pct": 405.25
    },
    {
     "strike": 28.0,
-    "gex_usd_per_1pct": -206.35
+    "gex_usd_per_1pct": -209.27
    },
    {
     "strike": 30.0,
-    "gex_usd_per_1pct": -138.52
+    "gex_usd_per_1pct": -140.59
    },
    {
-    "strike": 55.0,
-    "gex_usd_per_1pct": 0.0
+    "strike": 95.0,
+    "gex_usd_per_1pct": 103.81
+   },
+   {
+    "strike": 50.0,
+    "gex_usd_per_1pct": 27.31
    },
    {
     "strike": 18.0,
@@ -12211,21 +12219,13 @@
    {
     "strike": 20.0,
     "gex_usd_per_1pct": 0.0
-   },
-   {
-    "strike": 25.0,
-    "gex_usd_per_1pct": 0.0
-   },
-   {
-    "strike": 37.0,
-    "gex_usd_per_1pct": 0.0
    }
   ],
   "method": "Black-Scholes gamma × open interest × 100 shares × spot² × 1%; calls positive, puts negative as a dealer-position proxy",
   "limitations": "Yahoo open interest/IV can be delayed; dealer sign is assumed, zero-DTE intraday changes and customer positioning are not observable",
   "source": "Yahoo Finance options via yfinance",
-  "fetched_at": "2026-11-18T10:16:01+00:00",
-  "last_success_at": "2026-11-18T10:16:01+00:00",
+  "fetched_at": "2026-12-02T07:25:19+00:00",
+  "last_success_at": "2026-12-02T07:25:19+00:00",
   "expected_delay": "provider dependent; not exchange-certified real time",
   "expiration_count": 3
  },
@@ -14493,51 +14493,51 @@
  },
  "AMP": {
   "score": 50.0,
-  "direction": "amplifying",
-  "net_gex_usd_per_1pct": -47031.07,
-  "gex_to_market_cap": -1.07e-06,
-  "contract_rows_used": 37,
+  "direction": "dampening",
+  "net_gex_usd_per_1pct": 12549.42,
+  "gex_to_market_cap": 2.9e-07,
+  "contract_rows_used": 22,
   "gamma_walls": [
    {
-    "strike": 550.0,
-    "gex_usd_per_1pct": -46233.04
-   },
-   {
-    "strike": 620.0,
-    "gex_usd_per_1pct": 24553.85
-   },
-   {
-    "strike": 530.0,
-    "gex_usd_per_1pct": -10313.48
+    "strike": 460.0,
+    "gex_usd_per_1pct": 8919.63
    },
    {
     "strike": 380.0,
-    "gex_usd_per_1pct": -8197.95
+    "gex_usd_per_1pct": -8194.56
    },
    {
-    "strike": 390.0,
-    "gex_usd_per_1pct": -6699.85
+    "strike": 490.0,
+    "gex_usd_per_1pct": 5750.62
    },
    {
-    "strike": 460.0,
-    "gex_usd_per_1pct": 5528.0
+    "strike": 400.0,
+    "gex_usd_per_1pct": -3819.68
    },
    {
-    "strike": 480.0,
-    "gex_usd_per_1pct": -5452.44
+    "strike": 630.0,
+    "gex_usd_per_1pct": 3718.41
+   },
+   {
+    "strike": 450.0,
+    "gex_usd_per_1pct": 2363.32
    },
    {
     "strike": 640.0,
-    "gex_usd_per_1pct": 5351.09
+    "gex_usd_per_1pct": 2183.78
+   },
+   {
+    "strike": 660.0,
+    "gex_usd_per_1pct": 747.49
    }
   ],
   "method": "Black-Scholes gamma × open interest × 100 shares × spot² × 1%; calls positive, puts negative as a dealer-position proxy",
   "limitations": "Yahoo open interest/IV can be delayed; dealer sign is assumed, zero-DTE intraday changes and customer positioning are not observable",
   "source": "Yahoo Finance options via yfinance",
-  "fetched_at": "2026-11-04T09:18:37+00:00",
-  "last_success_at": "2026-11-04T09:18:37+00:00",
+  "fetched_at": "2026-12-02T07:25:17+00:00",
+  "last_success_at": "2026-12-02T07:25:17+00:00",
   "expected_delay": "provider dependent; not exchange-certified real time",
-  "expiration_count": 2
+  "expiration_count": 3
  },
  "ESNT": {
   "score": 50.0,
@@ -16159,50 +16159,50 @@
   "expiration_count": 2
  },
  "DE": {
-  "score": 49.8,
+  "score": 50.0,
   "direction": "amplifying",
-  "net_gex_usd_per_1pct": -8378279.51,
-  "gex_to_market_cap": -5.063e-05,
-  "contract_rows_used": 228,
+  "net_gex_usd_per_1pct": -7711.07,
+  "gex_to_market_cap": -4e-08,
+  "contract_rows_used": 34,
   "gamma_walls": [
    {
-    "strike": 600.0,
-    "gex_usd_per_1pct": -1983490.22
+    "strike": 960.0,
+    "gex_usd_per_1pct": 30891.72
    },
    {
-    "strike": 650.0,
-    "gex_usd_per_1pct": -1578398.15
+    "strike": 540.0,
+    "gex_usd_per_1pct": 24988.7
    },
    {
-    "strike": 590.0,
-    "gex_usd_per_1pct": -1105021.74
+    "strike": 460.0,
+    "gex_usd_per_1pct": -23893.72
    },
    {
-    "strike": 640.0,
-    "gex_usd_per_1pct": -1035511.05
+    "strike": 380.0,
+    "gex_usd_per_1pct": -12128.46
    },
    {
-    "strike": 630.0,
-    "gex_usd_per_1pct": -809031.55
+    "strike": 510.0,
+    "gex_usd_per_1pct": 11697.7
    },
    {
-    "strike": 580.0,
-    "gex_usd_per_1pct": -772983.1
+    "strike": 410.0,
+    "gex_usd_per_1pct": -10879.4
    },
    {
-    "strike": 660.0,
-    "gex_usd_per_1pct": -622592.17
+    "strike": 350.0,
+    "gex_usd_per_1pct": -9663.61
    },
    {
-    "strike": 720.0,
-    "gex_usd_per_1pct": 487814.05
+    "strike": 430.0,
+    "gex_usd_per_1pct": -7067.09
    }
   ],
   "method": "Black-Scholes gamma × open interest × 100 shares × spot² × 1%; calls positive, puts negative as a dealer-position proxy",
   "limitations": "Yahoo open interest/IV can be delayed; dealer sign is assumed, zero-DTE intraday changes and customer positioning are not observable",
   "source": "Yahoo Finance options via yfinance",
-  "fetched_at": "2026-11-28T01:38:49+00:00",
-  "last_success_at": "2026-11-28T01:38:49+00:00",
+  "fetched_at": "2026-12-02T07:25:18+00:00",
+  "last_success_at": "2026-12-02T07:25:18+00:00",
   "expected_delay": "provider dependent; not exchange-certified real time",
   "expiration_count": 4
  },
@@ -17835,50 +17835,34 @@
   "expiration_count": 3
  },
  "CVX": {
-  "score": 50.1,
-  "direction": "dampening",
-  "net_gex_usd_per_1pct": 8900178.08,
-  "gex_to_market_cap": 2.11e-05,
-  "contract_rows_used": 187,
+  "score": 50.0,
+  "direction": "amplifying",
+  "net_gex_usd_per_1pct": -12011.38,
+  "gex_to_market_cap": -3e-08,
+  "contract_rows_used": 4,
   "gamma_walls": [
    {
-    "strike": 230.0,
-    "gex_usd_per_1pct": 4865721.98
+    "strike": 90.0,
+    "gex_usd_per_1pct": -10462.7
    },
    {
-    "strike": 200.0,
-    "gex_usd_per_1pct": -4531788.77
+    "strike": 85.0,
+    "gex_usd_per_1pct": -1444.52
    },
    {
-    "strike": 240.0,
-    "gex_usd_per_1pct": 4250495.72
+    "strike": 170.0,
+    "gex_usd_per_1pct": -104.16
    },
    {
-    "strike": 220.0,
-    "gex_usd_per_1pct": 3672109.49
-   },
-   {
-    "strike": 210.0,
-    "gex_usd_per_1pct": 3575348.16
-   },
-   {
-    "strike": 215.0,
-    "gex_usd_per_1pct": 3440283.12
-   },
-   {
-    "strike": 190.0,
-    "gex_usd_per_1pct": -2061453.87
-   },
-   {
-    "strike": 205.0,
-    "gex_usd_per_1pct": -1884920.6
+    "strike": 105.0,
+    "gex_usd_per_1pct": 0.0
    }
   ],
   "method": "Black-Scholes gamma × open interest × 100 shares × spot² × 1%; calls positive, puts negative as a dealer-position proxy",
   "limitations": "Yahoo open interest/IV can be delayed; dealer sign is assumed, zero-DTE intraday changes and customer positioning are not observable",
   "source": "Yahoo Finance options via yfinance",
-  "fetched_at": "2026-11-22T23:51:48+00:00",
-  "last_success_at": "2026-11-22T23:51:48+00:00",
+  "fetched_at": "2026-12-02T07:25:16+00:00",
+  "last_success_at": "2026-12-02T07:25:16+00:00",
   "expected_delay": "provider dependent; not exchange-certified real time",
   "expiration_count": 4
  },
