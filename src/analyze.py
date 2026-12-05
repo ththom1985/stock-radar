@@ -26,6 +26,7 @@ from .congress_trades import fetch_congress_signals
 from .data_quality import OUTPUT_SCHEMA, OUTPUT_SCHEMA_VERSION, build_data_status
 from .deep_fundamentals import fetch_deep
 from .altman import MODEL_VERSION as ALTMAN_MODEL_VERSION, assess_altman
+from .rule_changelog import current_rules_version, load_rule_changelog
 from .earnings import days_until, fetch_earnings
 from .earnings_tone import fetch_earnings_tone_signals
 from .expert_layer import (
@@ -85,8 +86,10 @@ from .probability_inference import (
     load_probability_validation_summary,
 )
 from .recommendation_journal import (
+    JOURNAL_BENCHMARK,
     evaluate_mature_observations,
     journal_summary,
+    record_category_observations,
     record_top_observations,
     record_confluence_observations,
 )
@@ -488,6 +491,13 @@ def _fetch_benchmarks(now: datetime) -> tuple[dict, dict, dict]:
             benchmark["currency"] = "USD"
         values[name] = benchmark
     return values, fetched.failed_symbols, fx_bars
+
+
+def _rule_changelog_or_error() -> dict:
+    try:
+        return load_rule_changelog()
+    except (OSError, ValueError) as exc:
+        return {"status": "error", "error": str(exc)[:200], "entries": []}
 
 
 def _partition_rankings(rows: list[dict], top_n: int = TOP_N) -> dict:
@@ -1091,11 +1101,6 @@ def run(with_news=True, with_fundamentals=True):
         price_histories=fetched.prices,
     )
     expert_rankings = build_expert_rankings(rows, top_n=TOP_N)
-    if not market_data_only:
-        evaluate_mature_observations(fetched.prices)
-        record_top_observations(rows, expert_rankings, now.isoformat())
-        record_confluence_observations(rows, now.isoformat())
-    recommendation_journal = journal_summary()
     rankings_by_currency_asset = rehydrate_rankings(
         rankings_by_currency_asset,
         rows,
@@ -1132,6 +1137,20 @@ def run(with_news=True, with_fundamentals=True):
         for name, benchmark in benchmarks.items()
         if isinstance(benchmark, dict)
     }
+    if not market_data_only:
+        # Audit 2026-12 (M12): outcomes carry the excess return against the
+        # EUR total-return benchmark; categories form the forward cohort.
+        evaluate_mature_observations(
+            fetched.prices,
+            benchmark_series=benchmark_series.get(JOURNAL_BENCHMARK),
+            eurusd_by_date=paper_fx_bars,
+        )
+        record_top_observations(rows, expert_rankings, now.isoformat())
+        record_confluence_observations(rows, now.isoformat())
+        record_category_observations(
+            rows, preliminary_question_views, now.isoformat(), current_rules_version()
+        )
+    recommendation_journal = journal_summary()
     price_action_rows = [
         row
         for row in fresh_rows
@@ -1265,6 +1284,7 @@ def run(with_news=True, with_fundamentals=True):
             "source_catalog": EXPERT_SOURCE_CATALOG,
             "rankings": expert_rankings,
             "recommendation_journal": recommendation_journal,
+            "rule_changelog": _rule_changelog_or_error(),
         },
         "probability_validation": probability_validation,
         "probability_baselines": probability_baselines,
