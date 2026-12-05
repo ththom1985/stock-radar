@@ -884,14 +884,9 @@
       const currency = row.currency || "USD";
       const localValue = (value) => Number.isFinite(value) ? value / rate : null;
       const currentLocal = localValue(row.price);
-      const localizeTechnicalPoints = (items) => {
-        if (currency === "USD") return items || [];
-        const clean = (items || []).filter((item) => !String(item).includes("USD"));
-        if ((items || []).length !== clean.length) {
-          clean.push("Maßgeblich sind die oben in Handelswährung gezeigten Marken.");
-        }
-        return [...new Set(clean)];
-      };
+      // Audit 2026-12 (K2): texts arrive in trading currency with a currency
+      // code; the former "USD" word filter silently dropped evidence.
+      const localizeTechnicalPoints = (items) => [...new Set(items || [])];
       const sweetInvalidation = localizeTechnicalPoints(sweet.invalidation_signals);
       const entryInvalidation = localizeTechnicalPoints(entryThesis.what_invalidates);
       const todayCard = (state.data.today?.candidates || []).find((item) => item.symbol === row.symbol);

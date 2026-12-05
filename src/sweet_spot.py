@@ -987,10 +987,18 @@ def build_sweet_spot(
         confirmation_needed.append(
             "Für den kombinierten Status müssen die separaten Investor-Risikofilter passieren."
         )
+    # Audit 2026-12 (K2): show the level in the trading currency with its code
+    # instead of a USD number the dashboard had to filter out.
+    local_currency = str(row.get("currency") or "USD")
+    local_rate = row.get("fx_usd")
+    if local_currency != "USD" and _finite(local_rate) and local_rate > 0:
+        invalidation_text = f"{invalidation_value / local_rate:.2f} {local_currency}"
+    else:
+        invalidation_text = f"{invalidation_value:.8g} USD"
     invalidation_signals = [
         (
             f"Abgeschlossener Tagesschluss unter der Invalidation Reference "
-            f"{invalidation_value:.8g} USD schwächt den Zonen-Kontext."
+            f"{invalidation_text} schwächt den Zonen-Kontext."
         ),
         "Neue Falling-Knife-, Stage-4- oder hohe Abwärtsstruktur-Warnung invalidiert Grün.",
     ]
