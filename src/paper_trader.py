@@ -34,7 +34,12 @@ MIN_AVG_DOLLAR_VOLUME = float(os.environ.get("STOCK_RADAR_MIN_DOLLAR_VOLUME", "2
 MAX_ATR_PCT = float(os.environ.get("STOCK_RADAR_MAX_PAPER_ATR_PCT", "5"))
 MAX_ANNUAL_VOL_PCT = float(os.environ.get("STOCK_RADAR_MAX_PAPER_ANNUAL_VOL_PCT", "60"))
 MAX_PER_SECTOR = int(os.environ.get("STOCK_RADAR_MAX_PAPER_PER_SECTOR", "3"))
-MAX_PER_COUNTRY = int(os.environ.get("STOCK_RADAR_MAX_PAPER_PER_COUNTRY", "4"))
+# Audit 2026-12 (M4): the universe the depot may buy is US-only, so a cap of 4
+# per country kept the depot at <= 4 of 10 positions. The country cap now
+# equals the position target; sector cap and issuer uniqueness still apply.
+MAX_PER_COUNTRY = int(
+    os.environ.get("STOCK_RADAR_MAX_PAPER_PER_COUNTRY", str(TARGET_POSITIONS))
+)
 ORDER_MAX_AGE_DAYS = int(os.environ.get("STOCK_RADAR_PAPER_ORDER_MAX_AGE_DAYS", "7"))
 SLIPPAGE_BPS = float(os.environ.get("STOCK_RADAR_PAPER_SLIPPAGE_BPS", "10"))
 COMMISSION_BPS = float(os.environ.get("STOCK_RADAR_PAPER_COMMISSION_BPS", "5"))

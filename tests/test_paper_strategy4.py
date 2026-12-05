@@ -176,6 +176,19 @@ class PaperStrategyFourTests(ProjectTempMixin, unittest.TestCase):
         self.assertEqual(history[1]["start_date"], "2026-12-07")
         self.assertIsNotNone(history[0]["ended_at"])
 
+    def test_country_cap_allows_full_us_position_target(self):
+        # M4: with a pure US universe the old cap of 4 kept the depot at <= 4
+        # positions (about 24 % invested).
+        rows = [
+            research_row("2026-08-10", symbol=f"C{index}",
+                         sector=f"Sector {index}", country="us")
+            for index in range(12)
+        ]
+        paper.update_portfolio(rows, today="2026-08-11",
+                               observed_at=observed("2026-08-11T23:15:00"))
+        orders = load_json(paper.PORTFOLIO_FILE)["pending_orders"]
+        self.assertEqual(len(orders), paper.TARGET_POSITIONS)
+
 
 if __name__ == "__main__":
     unittest.main()
