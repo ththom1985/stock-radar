@@ -317,7 +317,8 @@ def fetch_sec_companyfacts(symbols, max_new=None, force=False, verbose=True):
             and cache[symbol].get("parser_version") != PARSER_VERSION
             for symbol in candidates
         )
-        limit += min(upgrades, int(os.environ.get("STOCK_RADAR_SEC_UPGRADE_MAX", "100")))
+        # About 1,800 cached issuers: 300 extra per run rebuilds them in ~6 runs.
+        limit += min(upgrades, int(os.environ.get("STOCK_RADAR_SEC_UPGRADE_MAX", "300")))
     candidates = candidates[: max(0, limit)]
     failures = {}
     for index, symbol in enumerate(candidates, 1):

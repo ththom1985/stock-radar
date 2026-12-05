@@ -133,7 +133,11 @@ def fetch_deep(symbols, market_caps, max_new=MAX_NEW_PER_RUN, verbose=True):
         except Exception:  # noqa: BLE001
             stale.append(s)
 
-    todo = stale[:max_new]
+    # Model upgrade (Altman v2): allow an extra bounded batch per run so the
+    # cache is rebuilt in about two weeks instead of four.
+    upgrades = sum(1 for s in stale if cache.get(s) and _needs_refresh(cache[s]))
+    extra = min(upgrades, int(os.environ.get("STOCK_RADAR_DEEP_UPGRADE_MAX", "60")))
+    todo = stale[:max_new + extra]
     if verbose:
         print(f"Deep fundamentals (Piotroski/Altman): {len(symbols) - len(stale)} cached, "
               f"refreshing {len(todo)} of {len(stale)} ...")
