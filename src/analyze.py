@@ -323,6 +323,11 @@ def _convert_to_usd(row: dict, rate: float) -> None:
         if isinstance(row.get("raw_close_local"), (int, float))
         else None
     )
+    for side in ("high", "low"):
+        local = row.get(f"raw_{side}_local")
+        row[f"raw_{side}_usd"] = (
+            local * rate if isinstance(local, (int, float)) else None
+        )
     row["dividend_usd"] = (
         row["dividend_local"] * rate
         if isinstance(row.get("dividend_local"), (int, float))
@@ -545,6 +550,8 @@ def run(with_news=True, with_fundamentals=True):
                 "longterm_reasons": longterm_reasons,
                 "raw_open_local": _json_value(features.get("raw_open")),
                 "raw_close_local": _json_value(features.get("raw_close")),
+                "raw_high_local": _json_value(features.get("raw_high")),
+                "raw_low_local": _json_value(features.get("raw_low")),
                 "dividend_local": _json_value(features.get("dividend")),
                 "stock_split": _json_value(features.get("stock_split")),
                 "avg_dollar_volume_20_local": _json_value(

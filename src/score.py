@@ -55,9 +55,12 @@ def score_daily_signal(f):
             long_sig += 1
             reasons.append(f"RSI überverkauft ({rsi:.0f}) – Erholungschance")
         elif rsi >= 70:
+            # Audit 2026-12 (K3): strength is context, not a sell/short vote.
+            # A high RSI no longer flips the daily direction to NEGATIVE.
             score += 12
-            short_sig += 1
-            reasons.append(f"RSI überkauft ({rsi:.0f}) – erhöhtes Rücksetzerrisiko")
+            reasons.append(
+                f"RSI hoch ({rsi:.0f}) – starkes Momentum, kein Verkaufssignal"
+            )
 
     atrp = f.get("atr_pct")
     if _ok(atrp):

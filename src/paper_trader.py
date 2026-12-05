@@ -38,7 +38,15 @@ MAX_PER_COUNTRY = int(os.environ.get("STOCK_RADAR_MAX_PAPER_PER_COUNTRY", "4"))
 ORDER_MAX_AGE_DAYS = int(os.environ.get("STOCK_RADAR_PAPER_ORDER_MAX_AGE_DAYS", "7"))
 SLIPPAGE_BPS = float(os.environ.get("STOCK_RADAR_PAPER_SLIPPAGE_BPS", "10"))
 COMMISSION_BPS = float(os.environ.get("STOCK_RADAR_PAPER_COMMISSION_BPS", "5"))
-STRATEGY_VERSION = 3
+# Strategy 4 (audit 2026-12, K3/S1): a signal break must be confirmed on
+# several completed bars, a sold title is blocked for a re-entry cooldown,
+# hard stop/target are measured in the trading currency against the daily
+# low/high. Thresholds (-10 %, +30 %, trailing 8 % from +12 %, 180 days) are
+# unchanged on purpose.
+STRATEGY_VERSION = 4
+SIGNAL_BREAK_CONFIRM_BARS = 3
+REENTRY_COOLDOWN_SESSIONS = 10
+SIGNAL_OBSERVATION_RETENTION = 12
 
 
 def _next_execution_date(created: datetime) -> str:
@@ -110,6 +118,19 @@ def _initial(today: str) -> dict[str, Any]:
             "max_annual_vol_pct": MAX_ANNUAL_VOL_PCT,
             "max_per_sector": MAX_PER_SECTOR,
             "max_per_country": MAX_PER_COUNTRY,
+            "signal_break_rule": (
+                f"radar score below {SELL_SCORE} on {SIGNAL_BREAK_CONFIRM_BARS} consecutive "
+                f"recorded completed bars, or {SIGNAL_BREAK_CONFIRM_BARS} consecutive closes "
+                "below the zone invalidation reference; a single-day NEGATIVE direction "
+                "and RSI above 70 are not exit signals"
+            ),
+            "signal_break_confirm_bars": SIGNAL_BREAK_CONFIRM_BARS,
+            "reentry_cooldown_sessions": REENTRY_COOLDOWN_SESSIONS,
+            "stop_target_basis": (
+                "trading currency (USD); hard stop checked against the daily low, "
+                "take profit against the daily high, trailing stop on closes; "
+                "execution stays at the next session open"
+            ),
             "base_currency": "EUR",
             "fx_accounting": "fills: previous dated EURUSD close (daily approximation, not synchronous FX); marks: same-date daily close",
             "benchmark_comparability": "EUR-converted observations only; no benchmark outperformance claim",
@@ -310,6 +331,14 @@ def _apply_corporate_actions(
                     position["last_price"] /= correction_ratio
                 if isinstance(position.get("high_watermark"), (int, float)):
                     position["high_watermark"] /= correction_ratio
+                for usd_key in (
+                    "entry_price_usd",
+                    "last_price_usd",
+                    "high_watermark_usd",
+                    "entry_invalidation_usd",
+                ):
+                    if isinstance(position.get(usd_key), (int, float)):
+                        position[usd_key] /= correction_ratio
                 for pending in portfolio["pending_orders"]:
                     if pending.get("symbol") == symbol and pending.get("action") == "SELL":
                         pending["quantity"] = (
@@ -534,6 +563,13 @@ def _execute_pending(
                 "instrument_currency": "USD",
                 "base_currency": "EUR",
                 "entry_thesis": copy.deepcopy(order.get("thesis") or {}),
+                "entry_price_usd": open_price * (1 + SLIPPAGE_BPS / 10_000),
+                "last_price_usd": open_price,
+                "high_watermark_usd": open_price * (1 + SLIPPAGE_BPS / 10_000),
+                "entry_base_fx_usd": base_fx_usd,
+                "entry_invalidation_usd": order.get("entry_invalidation_usd"),
+                "opened_under_strategy": order.get("strategy_version"),
+                "signal_observations": {},
             }
         else:
             position = portfolio["positions"].get(order["symbol"])
@@ -595,6 +631,134 @@ def _execute_pending(
     portfolio["pending_orders"] = remaining
 
 
+def _usd_basis(portfolio: dict[str, Any], symbol: str, position: dict[str, Any]) -> None:
+    """Ensure a trading-currency entry/peak exists (S1); never invents EUR fills."""
+    if not isinstance(position.get("entry_price_usd"), (int, float)):
+        entry_usd = None
+        source = None
+        for entry in reversed(portfolio.get("ledger") or []):
+            if (
+                entry.get("type") == "FILL"
+                and entry.get("action") == "BUY"
+                and entry.get("symbol") == symbol
+                and entry.get("fill_bar_date") == position.get("entry_bar_date")
+            ):
+                if isinstance(entry.get("raw_fill_price_usd"), (int, float)):
+                    entry_usd = float(entry["raw_fill_price_usd"]) * (
+                        1 + float(entry.get("slippage_bps") or SLIPPAGE_BPS) / 10_000
+                    )
+                    source = "ledger_buy_fill_usd"
+                elif isinstance(entry.get("execution_price"), (int, float)) and isinstance(
+                    entry.get("base_fx_usd"), (int, float)
+                ):
+                    entry_usd = float(entry["execution_price"]) * float(entry["base_fx_usd"])
+                    source = "ledger_buy_fill_eur_times_fill_fx"
+                break
+        if entry_usd is None and isinstance(position.get("entry_price"), (int, float)):
+            fx = position.get("entry_base_fx_usd") or position.get("last_base_fx_usd") or 1.0
+            entry_usd = float(position["entry_price"]) * float(fx)
+            source = "entry_eur_times_known_fx_approximation"
+        if entry_usd is not None and entry_usd > 0:
+            position["entry_price_usd"] = entry_usd
+            position["entry_price_usd_source"] = source
+    if not isinstance(position.get("high_watermark_usd"), (int, float)):
+        candidates = [position.get("entry_price_usd"), position.get("last_price_usd")]
+        if isinstance(position.get("high_watermark"), (int, float)):
+            fx = position.get("last_base_fx_usd") or position.get("entry_base_fx_usd")
+            if isinstance(fx, (int, float)) and fx > 0:
+                candidates.append(float(position["high_watermark"]) * float(fx))
+        values = [float(value) for value in candidates if isinstance(value, (int, float)) and value > 0]
+        if values:
+            position["high_watermark_usd"] = max(values)
+            position["high_watermark_usd_source"] = "approximated_at_strategy_4_migration"
+
+
+def _invalidation_value(row: dict[str, Any] | None) -> float | None:
+    reference = ((row or {}).get("sweet_spot") or {}).get("invalidation_reference") or {}
+    value = reference.get("value") if isinstance(reference, dict) else None
+    return float(value) if isinstance(value, (int, float)) and value > 0 else None
+
+
+def _record_signal_observation(position: dict[str, Any], row: dict[str, Any]) -> None:
+    bar_date = row.get("bar_date")
+    if not bar_date:
+        return
+    level = position.get("entry_invalidation_usd")
+    level_source = "frozen_at_entry"
+    if not isinstance(level, (int, float)) or level <= 0:
+        level = _invalidation_value(row)
+        level_source = "current_zone" if level is not None else None
+    close = row.get("price") if isinstance(row.get("price"), (int, float)) else row.get("raw_close_usd")
+    observations = position.setdefault("signal_observations", {})
+    observations[bar_date] = {
+        "radar_score": row.get("radar_score"),
+        "close_usd": close,
+        "invalidation_usd": level,
+        "invalidation_source": level_source,
+        "below_invalidation": bool(
+            isinstance(close, (int, float))
+            and isinstance(level, (int, float))
+            and close < level
+        ),
+    }
+    keep = sorted(observations)[-SIGNAL_OBSERVATION_RETENTION:]
+    position["signal_observations"] = {day: observations[day] for day in keep}
+
+
+def confirmed_signal_break(position: dict[str, Any]) -> str | None:
+    """Return the confirmed break type, or None for one-day noise."""
+    observations = position.get("signal_observations") or {}
+    entry_bar_date = str(position.get("entry_bar_date") or "")
+    recent = [
+        observations[day]
+        for day in sorted(observations)
+        if day >= entry_bar_date
+    ][-SIGNAL_BREAK_CONFIRM_BARS:]
+    if len(recent) < SIGNAL_BREAK_CONFIRM_BARS:
+        return None
+    if all(
+        isinstance(item.get("radar_score"), (int, float))
+        and item["radar_score"] < SELL_SCORE
+        for item in recent
+    ):
+        return "score_confirmed"
+    if all(item.get("below_invalidation") is True for item in recent):
+        return "invalidation_confirmed"
+    return None
+
+
+def _us_sessions_between(start: str, end: str) -> int:
+    """Projected US sessions strictly after ``start`` up to and including ``end``."""
+    try:
+        day = datetime.fromisoformat(start).date()
+        last = datetime.fromisoformat(end).date()
+    except (TypeError, ValueError):
+        return 10_000
+    count = 0
+    while day < last:
+        day += timedelta(days=1)
+        if _is_projected_us_session(day):
+            count += 1
+    return count
+
+
+def reentry_cooldown(
+    portfolio: dict[str, Any], symbol: str, signal_bar_date: str
+) -> str | None:
+    """Return the last sell fill date when the symbol is still in cooldown."""
+    for entry in reversed(portfolio.get("ledger") or []):
+        if (
+            entry.get("type") == "FILL"
+            and entry.get("action") == "SELL"
+            and entry.get("symbol") == symbol
+            and entry.get("fill_bar_date")
+        ):
+            if _us_sessions_between(entry["fill_bar_date"], signal_bar_date) < REENTRY_COOLDOWN_SESSIONS:
+                return entry["fill_bar_date"]
+            return None
+    return None
+
+
 def _queue_signals(
     portfolio: dict[str, Any],
     rows: list[dict[str, Any]],
@@ -609,34 +773,36 @@ def _queue_signals(
     pending_symbols = {order["symbol"] for order in portfolio["pending_orders"]}
     for symbol, position in list(portfolio["positions"].items()):
         row = by_symbol.get(symbol)
-        if not row or symbol in pending_symbols or position.get("legacy"):
+        if not row or position.get("legacy"):
             continue
-        score = row.get("radar_score")
-        direction = row.get("daily_signal_direction")
-        price = position.get("last_price")
-        entry = position.get("entry_price")
-        peak = position.get("high_watermark") or price
-        return_pct = (
-            (price / entry - 1.0) * 100.0
-            if isinstance(price, (int, float))
-            and isinstance(entry, (int, float))
-            and entry > 0
-            else None
-        )
-        drawdown_from_peak_pct = (
-            (price / peak - 1.0) * 100.0
-            if isinstance(price, (int, float))
-            and isinstance(peak, (int, float))
-            and peak > 0
-            else None
-        )
-        peak_return_pct = (
-            (peak / entry - 1.0) * 100.0
-            if isinstance(peak, (int, float))
-            and isinstance(entry, (int, float))
-            and entry > 0
-            else None
-        )
+        _usd_basis(portfolio, symbol, position)
+        _record_signal_observation(position, row)
+        if symbol in pending_symbols:
+            continue
+        # S1: stop/target are measured in the trading currency (USD), so EURUSD
+        # moves no longer trigger or block exits.
+        close = row.get("raw_close_usd")
+        if not isinstance(close, (int, float)) or close <= 0:
+            close = position.get("last_price_usd")
+        low = row.get("raw_low_usd") if isinstance(row.get("raw_low_usd"), (int, float)) else close
+        high = row.get("raw_high_usd") if isinstance(row.get("raw_high_usd"), (int, float)) else close
+        entry = position.get("entry_price_usd")
+        peak = position.get("high_watermark_usd") or close
+
+        def pct(value, base):
+            if (
+                isinstance(value, (int, float))
+                and isinstance(base, (int, float))
+                and base > 0
+            ):
+                return (value / base - 1.0) * 100.0
+            return None
+
+        return_pct = pct(close, entry)
+        low_return_pct = pct(low, entry)
+        high_return_pct = pct(high, entry)
+        drawdown_from_peak_pct = pct(close, peak)
+        peak_return_pct = pct(peak, entry)
         try:
             holding_days = (
                 datetime.fromisoformat(row["bar_date"]).date()
@@ -646,8 +812,9 @@ def _queue_signals(
             holding_days = None
         reason = None
         trigger = None
-        if return_pct is not None and return_pct <= HARD_STOP_LOSS_PCT:
-            trigger, reason = "hard_stop", "Hard-Stop bei minus 10 Prozent erreicht"
+        break_type = confirmed_signal_break(position)
+        if low_return_pct is not None and low_return_pct <= HARD_STOP_LOSS_PCT:
+            trigger, reason = "hard_stop", "Hard-Stop bei minus 10 Prozent (Tagestief, Handelswährung) erreicht"
         elif (
             peak_return_pct is not None
             and peak_return_pct >= TRAILING_ACTIVATION_PCT
@@ -655,10 +822,20 @@ def _queue_signals(
             and drawdown_from_peak_pct <= -TRAILING_STOP_PCT
         ):
             trigger, reason = "trailing_stop", "Gewinnsicherung vom Kurshoch ausgelöst"
-        elif return_pct is not None and return_pct >= TAKE_PROFIT_PCT:
-            trigger, reason = "take_profit", "Gewinnziel von 30 Prozent erreicht"
-        elif (isinstance(score, (int, float)) and score < SELL_SCORE) or direction == "NEGATIVE":
-            trigger, reason = "signal_break", "Kernsignal ist klar gebrochen"
+        elif high_return_pct is not None and high_return_pct >= TAKE_PROFIT_PCT:
+            trigger, reason = "take_profit", "Gewinnziel von 30 Prozent (Tageshoch, Handelswährung) erreicht"
+        elif break_type == "score_confirmed":
+            trigger, reason = (
+                "signal_break",
+                f"Kernsignal bestätigt gebrochen: Radar-Score an {SIGNAL_BREAK_CONFIRM_BARS} "
+                f"Tagen in Folge unter {SELL_SCORE}",
+            )
+        elif break_type == "invalidation_confirmed":
+            trigger, reason = (
+                "signal_break",
+                f"Kernsignal bestätigt gebrochen: {SIGNAL_BREAK_CONFIRM_BARS} Schlusskurse "
+                "in Folge unter der Zonen-Invalidierung",
+            )
         elif holding_days is not None and holding_days >= MAX_HOLDING_DAYS:
             trigger, reason = "time_exit", "Maximale Haltedauer von 180 Tagen erreicht"
         if reason:
@@ -670,7 +847,15 @@ def _queue_signals(
                     observed_at,
                     quantity=position["quantity"],
                     exit_trigger=trigger,
+                    signal_break_type=break_type if trigger == "signal_break" else None,
+                    measurement_currency="USD",
                     return_pct=round(return_pct, 2) if return_pct is not None else None,
+                    low_return_pct=(
+                        round(low_return_pct, 2) if low_return_pct is not None else None
+                    ),
+                    high_return_pct=(
+                        round(high_return_pct, 2) if high_return_pct is not None else None
+                    ),
                     drawdown_from_peak_pct=(
                         round(drawdown_from_peak_pct, 2)
                         if drawdown_from_peak_pct is not None
@@ -706,6 +891,7 @@ def _queue_signals(
             and (entry_symbols is None or row["symbol"] in entry_symbols)
             and row["symbol"] not in portfolio["positions"]
             and row["symbol"] not in pending_symbols
+            and reentry_cooldown(portfolio, row["symbol"], row["bar_date"]) is None
         ),
         key=lambda row: row["radar_score"],
         reverse=True,
@@ -761,6 +947,7 @@ def _queue_signals(
                 country=country,
                 currency="USD",
                 thesis=copy.deepcopy((entry_theses or {}).get(row["symbol"]) or {}),
+                entry_invalidation_usd=_invalidation_value(row),
             )
         )
         issuer_keys.add(issuer_key)
@@ -796,6 +983,17 @@ def _mark_positions(
                 else position.get("last_price")
             )
         )
+        close_usd = row.get("raw_close_usd") if row else None
+        if (
+            not position.get("legacy")
+            and isinstance(close_usd, (int, float))
+            and close_usd > 0
+        ):
+            position["last_price_usd"] = float(close_usd)
+            if isinstance(position.get("high_watermark_usd"), (int, float)):
+                position["high_watermark_usd"] = max(
+                    float(position["high_watermark_usd"]), float(close_usd)
+                )
         if isinstance(price, (int, float)) and price > 0:
             position["last_price"] = price
             position["high_watermark"] = max(
@@ -857,6 +1055,7 @@ def _mark_and_snapshot(
         "cash": portfolio["cash"],
         "invested": invested,
         "n_positions": len(portfolio["positions"]),
+        "strategy_version": portfolio.get("strategy_version", STRATEGY_VERSION),
     }
     benchmark_status = {}
     for key, benchmark in (benchmarks or {}).items():
@@ -893,6 +1092,77 @@ def _max_drawdown(curve: list[dict[str, Any]]) -> float | None:
     return worst * 100
 
 
+STRATEGY_NOTES = {
+    3: (
+        "Causal order policy enabled. Historical fills/cancellations unchanged; "
+        "legacy pending orders cancelled, not reconstructed."
+    ),
+    4: (
+        "Strategy 4 (audit 2026-12): confirmed signal break only, RSI above 70 is no "
+        "exit signal, 10-session re-entry cooldown, stop/target in trading currency "
+        "against daily low/high, country cap allows the full position target. "
+        "Thresholds unchanged. Strategy-3 history is kept and labelled, not rewritten."
+    ),
+}
+
+
+def _change_strategy_version(
+    portfolio: dict[str, Any], observed_at: datetime, today: str
+) -> None:
+    previous = portfolio.get("strategy_version")
+    timestamp = observed_at.isoformat()
+    history = portfolio.get("strategy_history")
+    if not isinstance(history, list):
+        history = []
+        if isinstance(previous, int):
+            started = next(
+                (
+                    entry.get("timestamp")
+                    for entry in portfolio.get("ledger") or []
+                    if entry.get("type") == "STRATEGY_VERSION_CHANGED"
+                    and entry.get("strategy_version") == previous
+                ),
+                None,
+            ) or portfolio.get("clean_v2_started_at") or portfolio.get("created")
+            history.append({"strategy_version": previous, "started_at": started})
+    if history and history[-1].get("ended_at") is None:
+        history[-1]["ended_at"] = timestamp
+    history.append(
+        {
+            "strategy_version": STRATEGY_VERSION,
+            "started_at": timestamp,
+            "start_date": today,
+            "ended_at": None,
+        }
+    )
+    portfolio["strategy_history"] = history
+    if isinstance(previous, int):
+        # Label, never rewrite: older curve points and still-open positions
+        # keep their values and only receive the version they belong to.
+        for point in portfolio.get("equity_curve") or []:
+            point.setdefault("strategy_version", previous)
+        for position in (portfolio.get("positions") or {}).values():
+            position.setdefault("opened_under_strategy", previous)
+    portfolio["ledger"].append({
+        "type": "STRATEGY_VERSION_CHANGED", "strategy_version": STRATEGY_VERSION,
+        "previous_strategy_version": previous,
+        "timestamp": timestamp,
+        "note": STRATEGY_NOTES.get(STRATEGY_VERSION, "Strategy version changed."),
+    })
+    for order in portfolio["pending_orders"]:
+        portfolio["ledger"].append({
+            **copy.deepcopy(order), "type": "ORDER_CANCELLED", "status": "cancelled",
+            "cancelled_at": timestamp,
+            "cancel_reason": (
+                f"pending order predates strategy version {STRATEGY_VERSION}; "
+                "re-evaluated under the new rules, not reconstructed"
+            ),
+        })
+    portfolio["pending_orders"] = []
+    portfolio["strategy_version"] = STRATEGY_VERSION
+    portfolio["assumptions"].update(_initial(today)["assumptions"])
+
+
 def update_portfolio(
     rows: list[dict[str, Any]],
     today: str | None = None,
@@ -916,20 +1186,7 @@ def update_portfolio(
     today = today or _today()
     portfolio = load_portfolio(today)
     if portfolio.get("strategy_version") != STRATEGY_VERSION:
-        portfolio["ledger"].append({
-            "type": "STRATEGY_VERSION_CHANGED", "strategy_version": STRATEGY_VERSION,
-            "timestamp": observed_at.isoformat(),
-            "note": "Causal order policy enabled. Historical fills/cancellations unchanged; legacy pending orders cancelled, not reconstructed.",
-        })
-        for order in portfolio["pending_orders"]:
-            portfolio["ledger"].append({
-                **copy.deepcopy(order), "type": "ORDER_CANCELLED", "status": "cancelled",
-                "cancelled_at": observed_at.isoformat(),
-                "cancel_reason": "legacy pending order predates causal strategy version",
-            })
-        portfolio["pending_orders"] = []
-        portfolio["strategy_version"] = STRATEGY_VERSION
-        portfolio["assumptions"].update(_initial(today)["assumptions"])
+        _change_strategy_version(portfolio, observed_at, today)
     by_symbol = {row["symbol"]: row for row in rows}
     migration_blocked = bool(portfolio.get("migration_requires_review"))
     if action_data_allowed:
@@ -980,6 +1237,17 @@ def update_portfolio(
                 "pnl": value - cost,
                 "pnl_pct": (value / cost - 1.0) * 100.0 if cost else None,
                 "entry_bar_date": position.get("entry_bar_date"),
+                "entry_price_usd": position.get("entry_price_usd"),
+                "last_price_usd": position.get("last_price_usd"),
+                "return_pct_usd": (
+                    (position["last_price_usd"] / position["entry_price_usd"] - 1.0) * 100.0
+                    if isinstance(position.get("last_price_usd"), (int, float))
+                    and isinstance(position.get("entry_price_usd"), (int, float))
+                    and position["entry_price_usd"] > 0
+                    else None
+                ),
+                "opened_under_strategy": position.get("opened_under_strategy"),
+                "signal_break_pending": confirmed_signal_break(position),
             }
         )
     fills = [
@@ -1022,4 +1290,36 @@ def update_portfolio(
         "activity": copy.deepcopy(portfolio["ledger"]),
         "equity_curve": copy.deepcopy(portfolio["equity_curve"]),
         "strategy": copy.deepcopy(portfolio.get("assumptions") or {}),
+        "strategy_history": copy.deepcopy(portfolio.get("strategy_history") or []),
+        "reentry_cooldowns": _cooldown_summary(portfolio, rows),
     }
+
+
+def _cooldown_summary(
+    portfolio: dict[str, Any], rows: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    latest = max((row.get("bar_date") or "" for row in rows), default="")
+    if not latest:
+        return []
+    result = []
+    seen = set()
+    for entry in reversed(portfolio.get("ledger") or []):
+        symbol = entry.get("symbol")
+        if (
+            entry.get("type") != "FILL"
+            or entry.get("action") != "SELL"
+            or symbol in seen
+        ):
+            continue
+        seen.add(symbol)
+        sold = reentry_cooldown(portfolio, symbol, latest)
+        if sold:
+            result.append(
+                {
+                    "symbol": symbol,
+                    "sold_bar_date": sold,
+                    "sessions_elapsed": _us_sessions_between(sold, latest),
+                    "cooldown_sessions": REENTRY_COOLDOWN_SESSIONS,
+                }
+            )
+    return sorted(result, key=lambda item: item["symbol"])
