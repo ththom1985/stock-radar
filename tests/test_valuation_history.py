@@ -69,7 +69,7 @@ class ValuationHistoryTests(unittest.TestCase):
             {"Close": [100, 110, 120, 130, 140]},
             index=pd.to_datetime([f"{year}-12-31" for year in range(2021, 2026)]),
         )
-        points = _sec_annual_backfill({"annual": annual}, frame)
+        points = _sec_annual_backfill({"parser_version": 3, "annual": annual}, frame)
         result = five_year_averages({"symbols": {"AAA": points}}, "AAA")
         self.assertTrue(result["complete"])
         self.assertEqual(result["history_type"], "sec_annual_backfill")
