@@ -138,7 +138,13 @@ def _initial(today: str) -> dict[str, Any]:
             ),
             "base_currency": "EUR",
             "fx_accounting": "fills: previous dated EURUSD close (daily approximation, not synchronous FX); marks: same-date daily close",
-            "benchmark_comparability": "EUR-converted observations only; no benchmark outperformance claim",
+            "benchmark_comparability": (
+                "total-return benchmarks in EUR (default EUNL.DE MSCI World Acc, plus "
+                "S&P 500 TR in EUR) on common completed bar dates; an additional curve "
+                "applies the depot's previous-day investment quota to the benchmark; "
+                "points without EUR benchmark status are excluded; short samples are "
+                "not statistically meaningful"
+            ),
             "diversification": "issuer uniqueness plus sector/country caps; no correlation claim",
             "order_not_before": (
                 "first completed bar whose session open is after order creation"
@@ -1181,6 +1187,7 @@ def update_portfolio(
     entry_theses: dict[str, dict[str, Any]] | None = None,
     allow_entries: bool | None = None,
     base_fx_bars: dict[str, dict[str, float]] | None = None,
+    benchmark_series: dict[str, dict[str, float]] | None = None,
 ) -> dict[str, Any]:
     if data_allowed is not None:
         action_data_allowed = data_allowed
@@ -1296,8 +1303,177 @@ def update_portfolio(
         "equity_curve": copy.deepcopy(portfolio["equity_curve"]),
         "strategy": copy.deepcopy(portfolio.get("assumptions") or {}),
         "strategy_history": copy.deepcopy(portfolio.get("strategy_history") or []),
+        "benchmark_comparison": benchmark_comparison(
+            portfolio["equity_curve"], benchmark_series or {}
+        ),
+        "trade_statistics": trade_statistics(portfolio),
         "reentry_cooldowns": _cooldown_summary(portfolio, rows),
     }
+
+
+BENCHMARK_LABELS = {
+    "world_tr_eur": "MSCI World (EUNL.DE, thesaurierend, EUR)",
+    "sp500_tr_eur": "S&P 500 Total Return in EUR",
+}
+
+
+def comparable_point(point: dict[str, Any]) -> bool:
+    """A curve point usable for benchmark comparison.
+
+    Requires one aligned completed bar date and, where benchmark status was
+    recorded, EUR for every benchmark. The 2026-09-03 start point stored USD
+    index levels without a currency label and is therefore excluded.
+    """
+    if not point.get("as_of_bar_date") or not isinstance(point.get("equity"), (int, float)):
+        return False
+    statuses = point.get("benchmark_status") or {}
+    return all(
+        isinstance(status, dict) and status.get("currency") == "EUR"
+        for status in statuses.values()
+    )
+
+
+def benchmark_comparison(
+    curve: list[dict[str, Any]], series_by_key: dict[str, dict[str, float]]
+) -> dict[str, Any]:
+    points = [point for point in curve if comparable_point(point)]
+    result: dict[str, Any] = {
+        "method": (
+            "total return in EUR from the first comparable depot point; quota curve "
+            "= benchmark return scaled by the previous point's invested/equity ratio "
+            "(cash earns 0)"
+        ),
+        "statistically_meaningful": False,
+        "benchmarks": {},
+    }
+    for key, series in series_by_key.items():
+        if key not in BENCHMARK_LABELS or not series:
+            continue
+        usable = [point for point in points if series.get(point["as_of_bar_date"])]
+        if len(usable) < 2:
+            continue
+        start = usable[0]
+        start_bench = series[start["as_of_bar_date"]]
+        quota_level = 1.0
+        path = [{
+            "date": start["as_of_bar_date"],
+            "depot_pct": 0.0,
+            "benchmark_pct": 0.0,
+            "quota_benchmark_pct": 0.0,
+        }]
+        quotas = []
+        for previous, current in zip(usable, usable[1:]):
+            quota = (
+                previous["invested"] / previous["equity"]
+                if isinstance(previous.get("invested"), (int, float)) and previous["equity"] > 0
+                else 0.0
+            )
+            quotas.append(quota)
+            step = series[current["as_of_bar_date"]] / series[previous["as_of_bar_date"]] - 1.0
+            quota_level *= 1.0 + quota * step
+            path.append({
+                "date": current["as_of_bar_date"],
+                "depot_pct": round((current["equity"] / start["equity"] - 1.0) * 100.0, 3),
+                "benchmark_pct": round(
+                    (series[current["as_of_bar_date"]] / start_bench - 1.0) * 100.0, 3
+                ),
+                "quota_benchmark_pct": round((quota_level - 1.0) * 100.0, 3),
+            })
+        last = path[-1]
+        result["benchmarks"][key] = {
+            "label": BENCHMARK_LABELS[key],
+            "start_date": path[0]["date"],
+            "end_date": last["date"],
+            "observations": len(path),
+            "depot_return_pct": last["depot_pct"],
+            "benchmark_return_pct": last["benchmark_pct"],
+            "quota_benchmark_return_pct": last["quota_benchmark_pct"],
+            "excess_vs_benchmark_pct": round(last["depot_pct"] - last["benchmark_pct"], 3),
+            "excess_vs_quota_benchmark_pct": round(
+                last["depot_pct"] - last["quota_benchmark_pct"], 3
+            ),
+            "average_invested_pct": round(sum(quotas) / len(quotas) * 100.0, 1),
+            "path": path,
+        }
+    result["primary"] = "world_tr_eur" if "world_tr_eur" in result["benchmarks"] else (
+        next(iter(result["benchmarks"]), None)
+    )
+    return result
+
+
+def trade_statistics(portfolio: dict[str, Any]) -> dict[str, Any]:
+    fills = [entry for entry in portfolio.get("ledger") or [] if entry.get("type") == "FILL"]
+    curve = [
+        point for point in portfolio.get("equity_curve") or []
+        if isinstance(point.get("equity"), (int, float))
+    ]
+
+    def summarize(selected: list[dict[str, Any]]) -> dict[str, Any]:
+        closed = []
+        for entry in selected:
+            if entry.get("action") != "SELL" or not isinstance(entry.get("realized_pnl"), (int, float)):
+                continue
+            cost = (
+                float(entry.get("gross_value") or 0.0)
+                - float(entry.get("commission") or 0.0)
+                - float(entry["realized_pnl"])
+            )
+            closed.append({
+                "pnl": float(entry["realized_pnl"]),
+                "pct": float(entry["realized_pnl"]) / cost * 100.0 if cost > 0 else None,
+                "trigger": entry.get("exit_trigger"),
+            })
+        traded = sum(float(entry.get("gross_value") or 0.0) for entry in selected)
+        triggers: dict[str, int] = {}
+        for item in closed:
+            triggers[item["trigger"] or "unknown"] = triggers.get(item["trigger"] or "unknown", 0) + 1
+        pcts = [item["pct"] for item in closed if item["pct"] is not None]
+        return {
+            "closed_trades": len(closed),
+            "winning_trades": sum(item["pnl"] > 0 for item in closed),
+            "hit_rate_pct": (
+                round(sum(item["pnl"] > 0 for item in closed) / len(closed) * 100.0, 1)
+                if closed else None
+            ),
+            "average_result_eur": (
+                round(sum(item["pnl"] for item in closed) / len(closed), 2) if closed else None
+            ),
+            "average_result_pct": round(sum(pcts) / len(pcts), 2) if pcts else None,
+            "traded_value_eur": round(traded, 2),
+            "exit_triggers": triggers,
+        }
+
+    overall = summarize(fills)
+    average_equity = (
+        sum(point["equity"] for point in curve) / len(curve) if curve else None
+    )
+    days = None
+    if len(curve) >= 2:
+        try:
+            days = (
+                datetime.fromisoformat(curve[-1]["date"]) - datetime.fromisoformat(curve[0]["date"])
+            ).days
+        except (KeyError, TypeError, ValueError):
+            days = None
+    turnover = (
+        overall["traded_value_eur"] / 2.0 / average_equity
+        if average_equity else None
+    )
+    overall.update({
+        "turnover_ratio": round(turnover, 2) if turnover is not None else None,
+        "turnover_annualized": (
+            round(turnover * 365.0 / days, 2) if turnover is not None and days else None
+        ),
+        "turnover_definition": "(buy + sell value) / 2 / average equity",
+        "period_days": days,
+    })
+    by_version = {}
+    for version in sorted({entry.get("strategy_version") for entry in fills if entry.get("strategy_version")}):
+        by_version[str(version)] = summarize(
+            [entry for entry in fills if entry.get("strategy_version") == version]
+        )
+    overall["by_strategy_version"] = by_version
+    return overall
 
 
 def _cooldown_summary(

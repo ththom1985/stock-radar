@@ -407,26 +407,28 @@ def _paper_eligibility(row: dict) -> dict:
     return {"eligible": not reasons, "reasons": reasons}
 
 
+BENCHMARK_SYMBOLS = {
+    # Audit 2026-12 (M5): default comparison is a total-return series in EUR.
+    # EUNL.DE = iShares Core MSCI World UCITS ETF (Acc), Xetra, EUR, thesaurierend.
+    "world_tr_eur": ("EUNL.DE", "EUR"),
+    # S&P 500 Total Return index (USD), converted with the same-day EURUSD close.
+    "sp500_tr_eur": ("^SP500TR", "USD"),
+    # Price-only legacy series kept for continuity of the stored curve.
+    "sp500": ("^GSPC", "USD"),
+    "ndx": ("^NDX", "USD"),
+    "world": ("URTH", "USD"),
+}
+PRIMARY_BENCHMARK = "world_tr_eur"
+TOTAL_RETURN_BENCHMARKS = ("world_tr_eur", "sp500_tr_eur")
+
+
 def _fetch_benchmarks(now: datetime) -> tuple[dict, dict, dict]:
-    symbols = {"sp500": "^GSPC", "ndx": "^NDX", "world": "URTH"}
     fetched = fetch_prices_with_status(
-        [*symbols.values(), "EURUSD=X"],
-        period="3mo",
+        [symbol for symbol, _ in BENCHMARK_SYMBOLS.values()] + ["EURUSD=X"],
+        period="1y",
         now=now,
         verbose=False,
     )
-    values = {}
-    for name, symbol in symbols.items():
-        frame = fetched.prices.get(symbol)
-        info = fetched.bar_info.get(symbol)
-        if frame is not None and info:
-            values[name] = {
-                "value": float(frame["Close"].iloc[-1]),
-                "bar_date": info["bar_date"],
-                "bar_timestamp": info["bar_timestamp"],
-                "source_interval": "1d",
-                "completed_bars_only": True,
-            }
     eurusd = fetched.prices.get("EURUSD=X")
     fx_bars = {}
     if eurusd is not None:
@@ -435,15 +437,56 @@ def _fetch_benchmarks(now: datetime) -> tuple[dict, dict, dict]:
                 "open": float(bar["RawOpen"]),
                 "close": float(bar["RawClose"]),
             }
-    for benchmark in values.values():
-        fx = (fx_bars.get(benchmark["bar_date"]) or {}).get("close")
-        benchmark["source_value_usd"] = benchmark["value"]
-        benchmark["currency"] = "EUR" if fx and fx > 0 else "USD"
-        benchmark["comparison_status"] = "descriptive_only_not_comparable_total_return"
-        if fx and fx > 0:
-            benchmark["value"] /= fx
+    values = {}
+    for name, (symbol, currency) in BENCHMARK_SYMBOLS.items():
+        frame = fetched.prices.get(symbol)
+        info = fetched.bar_info.get(symbol)
+        if frame is None or not info:
+            continue
+        # Total-return ETF/index level: the adjusted close for the ETF, the
+        # index level itself for ^SP500TR (both reinvest distributions).
+        series_local = {
+            index.date().isoformat(): float(close)
+            for index, close in frame["Close"].dropna().items()
+        }
+        series_eur = {}
+        for day, close in series_local.items():
+            if currency == "EUR":
+                series_eur[day] = close
+            else:
+                fx = (fx_bars.get(day) or {}).get("close")
+                if fx and fx > 0:
+                    series_eur[day] = close / fx
+        latest = float(frame["Close"].iloc[-1])
+        fx = (fx_bars.get(info["bar_date"]) or {}).get("close")
+        benchmark = {
+            "symbol": symbol,
+            "value": latest,
+            "source_value": latest,
+            "source_currency": currency,
+            "bar_date": info["bar_date"],
+            "bar_timestamp": info["bar_timestamp"],
+            "source_interval": "1d",
+            "completed_bars_only": True,
+            "total_return": name in TOTAL_RETURN_BENCHMARKS,
+            "comparison_status": (
+                "total_return_eur" if name in TOTAL_RETURN_BENCHMARKS
+                else "descriptive_only_price_index"
+            ),
+            "series_eur": series_eur,
+        }
+        if currency == "EUR":
+            benchmark["currency"] = "EUR"
+        elif fx and fx > 0:
+            benchmark["source_value_usd"] = latest
+            benchmark["value"] = latest / fx
             benchmark["base_fx_usd"] = fx
-            benchmark["fx_bar_date"] = benchmark["bar_date"]
+            benchmark["fx_bar_date"] = info["bar_date"]
+            benchmark["currency"] = "EUR"
+        else:
+            benchmark["source_value_usd"] = latest
+            benchmark["currency"] = "USD"
+        values[name] = benchmark
     return values, fetched.failed_symbols, fx_bars
 
 
@@ -1084,6 +1127,11 @@ def run(with_news=True, with_fundamentals=True):
         if not market_data_only
         else ({}, {}, {})
     )
+    benchmark_series = {
+        name: benchmark.pop("series_eur", None) or {}
+        for name, benchmark in benchmarks.items()
+        if isinstance(benchmark, dict)
+    }
     price_action_rows = [
         row
         for row in fresh_rows
@@ -1101,6 +1149,7 @@ def run(with_news=True, with_fundamentals=True):
             entry_symbols=ideal_entry_symbols,
             entry_theses=ideal_entries,
             base_fx_bars=paper_fx_bars,
+            benchmark_series=benchmark_series,
         )
         if not market_data_only and paper_fx_bars
         else {
