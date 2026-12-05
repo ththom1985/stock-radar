@@ -13,6 +13,7 @@ from .data_quality import (
 )
 from .identity import enrich_identity
 from .persistence import schema_meta, utc_now
+from .altman import distress_text, is_distress
 from .sweet_spot import FORMULA as SWEET_SPOT_FORMULA
 from .sweet_spot import MODEL_VERSION as SWEET_SPOT_MODEL_VERSION
 from .sweet_spot import SOURCE_FAMILY_DEFINITION
@@ -874,8 +875,10 @@ def enrich_row(
     earnings_days = row.get("earnings_in_days")
     if isinstance(earnings_days, int) and 0 <= earnings_days <= 7:
         warnings.append(f"📅 Unternehmenszahlen in {earnings_days} Tagen: Ereignisrisiko")
-    if _fundamentals_complete(row) and _finite(row.get("altman_z")) and row["altman_z"] < 1.81:
-        warnings.append(f"⚠️ Kritischer Altman-Z-Wert ({row['altman_z']:.2f})")
+    if _fundamentals_complete(row) and distress_text(row):
+        warnings.append(
+            f"⚠️ Kritischer Altman-{row.get('altman_variant') or 'Z'}-Wert ({row['altman_z']:.2f})"
+        )
     row["risk_warnings"] = list(dict.fromkeys(warnings))
     row["risk_context"] = {
         **_provenance(
@@ -898,8 +901,7 @@ def enrich_row(
             or (downside and downside.get("risk") == "hoch")
             or (
                 _fundamentals_complete(row)
-                and _finite(row.get("altman_z"))
-                and row["altman_z"] < 1.81
+                and is_distress(row)
             )
         ),
     }
@@ -1157,8 +1159,7 @@ def build_insight_rankings(
                 or downside.get("risk") == "hoch"
                 or (
                     _fundamentals_complete(row)
-                    and _finite(row.get("altman_z"))
-                    and row["altman_z"] < 1.81
+                    and is_distress(row)
                 )
             )
             if (

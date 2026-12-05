@@ -25,6 +25,7 @@ from .config import DATA, OUTPUT, TOP_N
 from .congress_trades import fetch_congress_signals
 from .data_quality import OUTPUT_SCHEMA, OUTPUT_SCHEMA_VERSION, build_data_status
 from .deep_fundamentals import fetch_deep
+from .altman import MODEL_VERSION as ALTMAN_MODEL_VERSION, assess_altman
 from .earnings import days_until, fetch_earnings
 from .earnings_tone import fetch_earnings_tone_signals
 from .expert_layer import (
@@ -726,7 +727,24 @@ def run(with_news=True, with_fundamentals=True):
     for row in rows:
         deep_row = deep.get(row["symbol"], {})
         row["piotroski"] = deep_row.get("piotroski")
-        row["altman_z"] = deep_row.get("altman_z")
+        # Audit 2026-12 (K5): sector exclusion, Z/Z'' variant, no zero-filled
+        # items, market cap converted into the reporting currency.
+        row.update(
+            assess_altman(
+                deep_row.get("altman_components")
+                if deep_row.get("altman_model_version") == ALTMAN_MODEL_VERSION
+                else None,
+                sector=row.get("sector"),
+                industry=row.get("industry"),
+                country=row.get("provider_country"),
+                market_cap=row.get("market_cap_local"),
+                market_cap_currency=row.get("reported_currency") or row.get("currency"),
+                financial_currency=deep_row.get("financial_currency"),
+                rates_to_usd=fx_result.rates,
+            )
+            if row.get("asset_type") == COMPANY_EQUITY
+            else {"altman_z": None, "altman_distress": False, "altman_status": "not_applicable"}
+        )
         score, met, failed = minervini(row, row.get("rs_rating"))
         row["minervini_score"] = score
         row["minervini_met"] = met

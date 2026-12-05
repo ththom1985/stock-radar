@@ -8,6 +8,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from .altman import distress_text
+
 
 MODEL_STATUS = "heuristic_unvalidated"
 MODEL_VERSION = 3
@@ -773,9 +775,9 @@ def _investor_overlay(
     valuation = row.get("valuation_thesis") or {}
     if valuation.get("value_trap_risk") == "high":
         reasons.append("Value-Trap-Risiko ist hoch.")
-    altman = row.get("altman_z")
-    if complete and _finite(altman) and altman < 1.81:
-        reasons.append(f"Altman-Z {altman:.2f} zeigt schweren Bilanzrisiko-Kontext.")
+    altman_text = distress_text(row)
+    if complete and altman_text:
+        reasons.append(f"{altman_text} zeigt schweren Bilanzrisiko-Kontext.")
     penalties = valuation.get("penalty_components") or {}
     if any(
         _finite(penalties.get(key)) and penalties[key] >= threshold

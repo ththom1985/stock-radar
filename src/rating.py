@@ -4,6 +4,8 @@ explanation anyone can read, and concrete action ideas per stock.
 All inputs come from the already-computed row dict (technical + fundamental
 scores + optional Aschenbrenner stance).
 """
+from .altman import is_distress
+
 
 
 def _has(x):
@@ -549,10 +551,9 @@ def trade_plan(row, context="invest"):
     a = max(a, 0.005 * P)  # floor so the zones never collapse to a point
 
     side = "short" if (context == "trade" and row.get("daytrade_direction") == "SHORT") else "long"
-    alt = row.get("altman_z")
     bot = row.get("bottoming")
     avoid = side == "long" and (
-        (isinstance(alt, (int, float)) and alt < 1.81)     # bankruptcy risk -> always avoid
+        is_distress(row)     # computed distress zone -> always avoid
         or row.get("radar_rating") == "schwaches heuristisches Signal"
         # trend-based avoids, UNLESS a base is forming (that's the turnaround entry)
         or (not bot and (
@@ -847,9 +848,10 @@ def plain_summary(row):
             parts.append(f"Bilanz sehr solide (Piotroski {pio}/9).")
         elif pio <= 2:
             parts.append(f"Bilanz schwach (Piotroski {pio}/9).")
-    alt = row.get("altman_z")
-    if _has(alt) and alt < 1.81:
-        parts.append(f"⚠️ Erhöhtes Pleiterisiko (Altman-Z {alt}).")
+    if is_distress(row) and _has(row.get("altman_z")):
+        parts.append(
+            f"⚠️ Erhöhtes Pleiterisiko (Altman-{row.get('altman_variant') or 'Z'} {row['altman_z']})."
+        )
 
     # Short term
     daily = _daily_score(row)
@@ -934,8 +936,7 @@ def suggest_actions(row):
         out.append({"text": f"🔥 Reddit-Hype (Rang {row.get('hype_rank')})", "tone": "neutral"})
     if _has(row.get("minervini_score")) and row["minervini_score"] >= 80:
         out.append({"text": "Minervini Stage-2 ✓", "tone": "pos"})
-    alt = row.get("altman_z")
-    if _has(alt) and alt < 1.81:
+    if is_distress(row):
         out.append({"text": "⚠️ Pleiterisiko (Altman)", "tone": "neg"})
     pio = row.get("piotroski")
     if _has(pio) and pio >= 8:

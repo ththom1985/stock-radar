@@ -82,6 +82,8 @@ _SWEET_GATE_EVIDENCE_FIELDS = (
     "fundamental_source_current",
     "altman_z",
     "major_counterargument",
+    "altman_distress",
+    "altman_variant",
 )
 _SWEET_COMPONENT_LABELS = (
     "20T-Tief",
@@ -439,6 +441,8 @@ def _compact_row(row: dict[str, Any]) -> dict[str, Any]:
         source_status.get("status") in {None, "current"},
         row.get("altman_z"),
         row.get("major_counterargument"),
+        row.get("altman_distress"),
+        row.get("altman_variant"),
     ]
     return compact
 
