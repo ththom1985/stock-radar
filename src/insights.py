@@ -1495,7 +1495,7 @@ def enrich_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
     enriched = copy.deepcopy(snapshot)
     status = enriched.get("data_status") or {}
     enabled = (
-        status.get("status") == "ok"
+        status.get("status") in {"ok", "degraded"}
         and status.get("data_actionable") is True
         and not status.get("blocking_reasons")
     )

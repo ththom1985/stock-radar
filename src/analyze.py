@@ -881,6 +881,11 @@ def run(with_news=True, with_fundamentals=True):
         now=now,
         extra_blockers=fx_blockers,
         feature_coverage=feature_counts,
+        previous_bar_dates={
+            str(item.get("symbol")): str(item.get("bar_date"))
+            for item in previous_snapshot.get("all") or []
+            if isinstance(item, dict) and item.get("symbol") and item.get("bar_date")
+        },
     )
     stale_or_invalid = set(data_status.get("stale_symbols") or [])
     stale_or_invalid.update(data_status.get("missing_bar_date_symbols") or [])

@@ -1177,7 +1177,7 @@ def validate_static_payload(payload: Any) -> dict[str, Any]:
 
     static_data_ready = bool(
         (payload.get("insight_rankings") or {}).get("enabled") is True
-        and (payload.get("data_status") or {}).get("status") == "ok"
+        and (payload.get("data_status") or {}).get("status") in {"ok", "degraded"}
         and (payload.get("data_status") or {}).get("data_actionable") is True
         and not (payload.get("data_status") or {}).get("blocking_reasons")
     )

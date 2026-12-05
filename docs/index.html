@@ -191,6 +191,7 @@
         <div class="metric"><div class="metric-label">Fehlende Symbole</div><div id="failed-count" class="metric-value"></div></div>
       </section>
       <div class="notice">Keine Anlageberatung. Das System sammelt noch Erfahrungswerte; Wahrscheinlichkeiten erscheinen erst nach bestandener Selbstprüfung.</div>
+      <div id="degraded-banner" class="callout warning" hidden></div>
       <nav id="nav" class="nav">
         <button class="nav-button active" data-view="today">WO EINSTEIGEN?</button>
         <button class="nav-button" data-view="cheap_with_potential">BILLIG MIT POTENZIAL</button>
@@ -541,7 +542,7 @@
       const model = data?.model_status || {};
       const insights = data?.insight_rankings || {};
       const instrumentContract = data?.instrument_contract || {};
-      if (status.status !== "ok") failures.push("Datenstatus ist nicht OK.");
+      if (!["ok", "degraded"].includes(status.status)) failures.push("Datenstatus ist nicht OK.");
       if (status.data_actionable !== true) failures.push("Daten-Gate ist nicht freigegeben.");
       if ((status.blocking_reasons || []).length) failures.push(...status.blocking_reasons);
       failures.push(...sessionFreshness(data, nowMs).researchFailures);
@@ -1202,6 +1203,11 @@
         $("coverage").textContent = percent(state.data.data_status.coverage_pct);
         $("freshness").textContent = percent(sessionFreshness(state.data).freshPct);
         $("failed-count").textContent = $number(state.data.data_status.failed_symbol_count, 0);
+        const degradedReasons = state.data.data_status.status === "degraded" ? (state.data.data_status.degraded_reasons || []) : [];
+        if (degradedReasons.length) {
+          $("degraded-banner").innerHTML = `<strong>Datenstand eingeschränkt:</strong> ${degradedReasons.map(escapeHtml).join(" · ")}`;
+          $("degraded-banner").hidden = false;
+        }
         const history = state.data.opportunity_history_status || {};
         const observations = history.observation_count || 0;
         const days = history.calendar_days || 0;
