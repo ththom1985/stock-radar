@@ -392,7 +392,7 @@ def journal_summary():
             "over the same completed bar dates"
         ),
         "judgement_not_before": (
-            "about 100 closed cases per category and 2 to 3 years of data"
+            "ab etwa 100 abgeschlossenen Fällen je Kategorie und 2 bis 3 Jahren Daten"
         ),
         "by_category": by_category,
     }
