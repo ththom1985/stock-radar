@@ -1337,7 +1337,7 @@
  "_meta": {
   "schema": "stock-radar-finra-short-interest-cache",
   "schema_version": 1,
-  "written_at": "2026-12-09T08:05:58+00:00",
+  "written_at": "2026-12-09T14:57:50+00:00",
   "refreshed": 15
  },
  "ELV": {
@@ -2138,8 +2138,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:48+00:00",
-  "last_success_at": "2026-11-29T10:33:48+00:00"
+  "fetched_at": "2026-12-09T14:57:28+00:00",
+  "last_success_at": "2026-12-09T14:57:28+00:00"
  },
  "TRV": {
   "score": 43.8,
@@ -6766,8 +6766,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-28T10:32:34+00:00",
-  "last_success_at": "2026-11-28T10:32:34+00:00"
+  "fetched_at": "2026-12-09T14:57:39+00:00",
+  "last_success_at": "2026-12-09T14:57:39+00:00"
  },
  "WELL": {
   "score": 42.7,
@@ -12822,33 +12822,15 @@
   "last_success_at": "2026-08-25T16:02:15+00:00"
  },
  "FROG": {
-  "score": 48.0,
-  "direction": "neutral",
-  "settlement_date": "2026-10-15",
-  "short_position": 7164276.0,
-  "days_to_cover": 4.58,
-  "change_percent": 10.34,
-  "period_trend_pct": -33.97,
+  "score": 56.9,
+  "direction": "positive",
+  "settlement_date": "2026-11-13",
+  "short_position": 7069571.0,
+  "days_to_cover": 2.37,
+  "change_percent": -7.75,
+  "period_trend_pct": -24.74,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-06-30",
-    "short_position": 10849942.0,
-    "previous_short_position": 4207793.0,
-    "average_daily_volume": 4900608.0,
-    "days_to_cover": 2.21,
-    "change_percent": 157.85,
-    "revision": false
-   },
-   {
-    "settlement_date": "2026-07-15",
-    "short_position": 10930781.0,
-    "previous_short_position": 10849942.0,
-    "average_daily_volume": 2208191.0,
-    "days_to_cover": 4.95,
-    "change_percent": 0.75,
-    "revision": false
-   },
    {
     "settlement_date": "2026-07-31",
     "short_position": 9393448.0,
@@ -12902,13 +12884,31 @@
     "days_to_cover": 4.58,
     "change_percent": 10.34,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-10-30",
+    "short_position": 7663148.0,
+    "previous_short_position": 7164276.0,
+    "average_daily_volume": 1713464.0,
+    "days_to_cover": 4.47,
+    "change_percent": 6.96,
+    "revision": false
+   },
+   {
+    "settlement_date": "2026-11-13",
+    "short_position": 7069571.0,
+    "previous_short_position": 7663148.0,
+    "average_daily_volume": 2988131.0,
+    "days_to_cover": 2.37,
+    "change_percent": -7.75,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-07T02:55:20+00:00",
-  "last_success_at": "2026-11-07T02:55:20+00:00"
+  "fetched_at": "2026-12-09T14:57:46+00:00",
+  "last_success_at": "2026-12-09T14:57:46+00:00"
  },
  "FTI": {
   "score": 36.9,
@@ -13797,8 +13797,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:16+00:00",
-  "last_success_at": "2026-11-29T10:33:16+00:00"
+  "fetched_at": "2026-12-09T14:57:32+00:00",
+  "last_success_at": "2026-12-09T14:57:32+00:00"
  },
  "FFIV": {
   "score": 53.9,
@@ -15043,8 +15043,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:02+00:00",
-  "last_success_at": "2026-11-29T10:33:02+00:00"
+  "fetched_at": "2026-12-09T14:57:24+00:00",
+  "last_success_at": "2026-12-09T14:57:24+00:00"
  },
  "NTR": {
   "score": 48.0,
@@ -17268,8 +17268,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:34+00:00",
-  "last_success_at": "2026-11-29T10:33:34+00:00"
+  "fetched_at": "2026-12-09T14:57:17+00:00",
+  "last_success_at": "2026-12-09T14:57:17+00:00"
  },
  "PCVX": {
   "score": 35.3,
@@ -20205,8 +20205,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-26T02:07:50+00:00",
-  "last_success_at": "2026-11-26T02:07:50+00:00"
+  "fetched_at": "2026-12-09T14:57:43+00:00",
+  "last_success_at": "2026-12-09T14:57:43+00:00"
  },
  "TSM": {
   "score": 46.0,
@@ -32487,8 +32487,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:23+00:00",
-  "last_success_at": "2026-11-29T10:33:23+00:00"
+  "fetched_at": "2026-12-09T14:57:03+00:00",
+  "last_success_at": "2026-12-09T14:57:03+00:00"
  },
  "SAIC": {
   "score": 44.0,
@@ -46104,8 +46104,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:09+00:00",
-  "last_success_at": "2026-11-29T10:33:09+00:00"
+  "fetched_at": "2026-12-09T14:57:13+00:00",
+  "last_success_at": "2026-12-09T14:57:13+00:00"
  },
  "ITT": {
   "score": 37.5,
@@ -64509,8 +64509,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:19+00:00",
-  "last_success_at": "2026-11-29T10:33:19+00:00"
+  "fetched_at": "2026-12-09T14:57:06+00:00",
+  "last_success_at": "2026-12-09T14:57:06+00:00"
  },
  "OMC": {
   "score": 40.1,
@@ -64865,8 +64865,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:05+00:00",
-  "last_success_at": "2026-11-29T10:33:05+00:00"
+  "fetched_at": "2026-12-09T14:56:59+00:00",
+  "last_success_at": "2026-12-09T14:56:59+00:00"
  },
  "NWSA": {
   "score": 51.3,
@@ -68425,8 +68425,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-27T05:12:30+00:00",
-  "last_success_at": "2026-11-27T05:12:30+00:00"
+  "fetched_at": "2026-12-09T14:57:50+00:00",
+  "last_success_at": "2026-12-09T14:57:50+00:00"
  },
  "ANF": {
   "score": 43.7,
@@ -70027,8 +70027,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:30+00:00",
-  "last_success_at": "2026-11-29T10:33:30+00:00"
+  "fetched_at": "2026-12-09T14:57:10+00:00",
+  "last_success_at": "2026-12-09T14:57:10+00:00"
  },
  "POWI": {
   "score": 28.5,
@@ -76168,8 +76168,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-29T10:33:44+00:00",
-  "last_success_at": "2026-11-29T10:33:44+00:00"
+  "fetched_at": "2026-12-09T14:57:21+00:00",
+  "last_success_at": "2026-12-09T14:57:21+00:00"
  },
  "ITUB": {
   "score": 48.5,
@@ -78304,8 +78304,8 @@
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-11-28T01:38:58+00:00",
-  "last_success_at": "2026-11-28T01:38:58+00:00"
+  "fetched_at": "2026-12-09T14:57:35+00:00",
+  "last_success_at": "2026-12-09T14:57:35+00:00"
  },
  "ATKR": {
   "score": 36.9,
