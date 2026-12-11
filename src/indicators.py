@@ -99,6 +99,13 @@ def compute_features(df):
         (df["RawOpen"] if "RawOpen" in df.columns else df["Open"]).iloc[-1]
     )
     f["raw_close"] = _f(raw_close.iloc[-1])
+    # Daily extremes for stop/target checks (paper strategy 4).
+    f["raw_high"] = _f(
+        (df["RawHigh"] if "RawHigh" in df.columns else df["High"]).iloc[-1]
+    ) if ("RawHigh" in df.columns or "High" in df.columns) else np.nan
+    f["raw_low"] = _f(
+        (df["RawLow"] if "RawLow" in df.columns else df["Low"]).iloc[-1]
+    ) if ("RawLow" in df.columns or "Low" in df.columns) else np.nan
     f["dividend"] = _f(df["Dividends"].iloc[-1]) if "Dividends" in df.columns else 0.0
     f["stock_split"] = _f(df["Stock Splits"].iloc[-1]) if "Stock Splits" in df.columns else 0.0
 

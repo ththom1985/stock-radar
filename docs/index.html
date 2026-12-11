@@ -191,6 +191,7 @@
         <div class="metric"><div class="metric-label">Fehlende Symbole</div><div id="failed-count" class="metric-value"></div></div>
       </section>
       <div class="notice">Keine Anlageberatung. Das System sammelt noch Erfahrungswerte; Wahrscheinlichkeiten erscheinen erst nach bestandener Selbstprüfung.</div>
+      <div id="degraded-banner" class="callout warning" hidden></div>
       <nav id="nav" class="nav">
         <button class="nav-button active" data-view="today">WO EINSTEIGEN?</button>
         <button class="nav-button" data-view="cheap_with_potential">BILLIG MIT POTENZIAL</button>
@@ -541,7 +542,7 @@
       const model = data?.model_status || {};
       const insights = data?.insight_rankings || {};
       const instrumentContract = data?.instrument_contract || {};
-      if (status.status !== "ok") failures.push("Datenstatus ist nicht OK.");
+      if (!["ok", "degraded"].includes(status.status)) failures.push("Datenstatus ist nicht OK.");
       if (status.data_actionable !== true) failures.push("Daten-Gate ist nicht freigegeben.");
       if ((status.blocking_reasons || []).length) failures.push(...status.blocking_reasons);
       failures.push(...sessionFreshness(data, nowMs).researchFailures);
@@ -883,14 +884,9 @@
       const currency = row.currency || "USD";
       const localValue = (value) => Number.isFinite(value) ? value / rate : null;
       const currentLocal = localValue(row.price);
-      const localizeTechnicalPoints = (items) => {
-        if (currency === "USD") return items || [];
-        const clean = (items || []).filter((item) => !String(item).includes("USD"));
-        if ((items || []).length !== clean.length) {
-          clean.push("Maßgeblich sind die oben in Handelswährung gezeigten Marken.");
-        }
-        return [...new Set(clean)];
-      };
+      // Audit 2026-12 (K2): texts arrive in trading currency with a currency
+      // code; the former "USD" word filter silently dropped evidence.
+      const localizeTechnicalPoints = (items) => [...new Set(items || [])];
       const sweetInvalidation = localizeTechnicalPoints(sweet.invalidation_signals);
       const entryInvalidation = localizeTechnicalPoints(entryThesis.what_invalidates);
       const todayCard = (state.data.today?.candidates || []).find((item) => item.symbol === row.symbol);
@@ -1134,7 +1130,7 @@
         const thesis = value?.thesis || value?.entry_thesis || {};
         const sentences = thesis.sentences || [];
         const text = sentences.length ? sentences.join(" ") : (value?.reason || value?.note || "–");
-        return value?.strategy_version === 3 ? text : `Historisch dokumentiert, nicht neu berechnet: ${text}`;
+        return Number(value?.strategy_version) >= 3 ? `${Number(value?.strategy_version) === 3 ? "[Strategie 3] " : ""}${text}` : `Historisch dokumentiert, nicht neu berechnet: ${text}`;
       };
       const positionTable = positions.length
         ? `<table class="data-table"><tr><th>Titel</th><th>Einstieg</th><th>Aktuell</th><th>Wert</th><th>Ergebnis</th></tr>${positions.map((item) => `<tr><td><strong>${escapeHtml(item.symbol)}</strong><br><small>${escapeHtml(item.name || "")}</small></td><td>${money(item.entry_price)}</td><td>${money(item.last_price)}</td><td>${money(item.value)}</td><td>${money(item.pnl)} (${Number.isFinite(item.pnl_pct) ? `${$number(item.pnl_pct, 1)} %` : "–"})</td></tr>`).join("")}</table>`
@@ -1144,6 +1140,39 @@
         : "";
       const developmentTable = curve.length
         ? `<div class="section"><h3>Tägliche Entwicklung</h3><table class="data-table"><tr><th>Tag / Kursstand</th><th>Depotwert</th><th>Cash</th><th>Investiert</th><th>Positionen</th></tr>${curve.slice().reverse().map((item) => `<tr><td>${escapeHtml(item.date || "–")}<br><small>${escapeHtml(item.as_of_bar_date || "kein einheitlicher Kursstand")}</small></td><td>${money(item.equity)}</td><td>${money(item.cash)}</td><td>${money(item.invested)}</td><td>${escapeHtml(item.n_positions ?? "–")}</td></tr>`).join("")}</table></div>`
+        : "";
+      const comparison = paper.benchmark_comparison || {};
+      const benchRows = Object.values(comparison.benchmarks || {});
+      const pct = (value) => Number.isFinite(value) ? `${value >= 0 ? "+" : ""}${$number(value, 2)} %` : "–";
+      const primary = (comparison.benchmarks || {})[comparison.primary] || null;
+      const chart = (() => {
+        const path = primary?.path || [];
+        if (path.length < 2) return "";
+        const keys = [["depot_pct", "var(--cp-success)", "Depot"], ["benchmark_pct", "var(--cp-warning)", "Benchmark"], ["quota_benchmark_pct", "var(--cp-link)", "Benchmark bei Depot-Investitionsquote"]];
+        const values = path.flatMap((item) => keys.map(([key]) => item[key])).filter(Number.isFinite);
+        const min = Math.min(0, ...values), max = Math.max(0, ...values), span = (max - min) || 1;
+        const x = (index) => 10 + index * 580 / (path.length - 1);
+        const y = (value) => 150 - (value - min) / span * 140;
+        const lines = keys.map(([key, color]) => `<polyline fill="none" stroke="${color}" stroke-width="2" points="${path.map((item, index) => `${x(index).toFixed(1)},${y(item[key]).toFixed(1)}`).join(" ")}"/>`).join("");
+        return `<svg viewBox="0 0 600 160" role="img" aria-label="Depot gegen Benchmark" style="width:100%;max-width:720px"><line x1="10" x2="590" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="currentColor" stroke-opacity="0.2"/>${lines}</svg><div class="muted">${keys.map(([, color, label]) => `<span style="color:${color}">■</span> ${escapeHtml(label)}`).join(" · ")} · ${escapeHtml(primary.label)}, ${escapeHtml(primary.start_date)} bis ${escapeHtml(primary.end_date)}</div>`;
+      })();
+      const stats = paper.trade_statistics || {};
+      const benchmarkTable = benchRows.length
+        ? `<div class="section"><h3>Vergleich mit Benchmark (Total Return in EUR)</h3><div class="notice">Gleicher Zeitraum ab dem ersten vergleichbaren Depotstand. „Bei Investitionsquote“ investiert den Benchmark nur zum Anteil, den das Depot am Vortag investiert hatte. Bei wenigen Monaten und Trades statistisch nicht belastbar.</div>${chart}<table class="data-table"><tr><th>Benchmark</th><th>Zeitraum</th><th>Depot</th><th>Benchmark</th><th>Bei Investitionsquote</th><th>Depot minus Benchmark</th><th>Ø investiert</th></tr>${benchRows.map((item) => `<tr><td>${escapeHtml(item.label)}</td><td>${escapeHtml(item.start_date)} – ${escapeHtml(item.end_date)}</td><td>${pct(item.depot_return_pct)}</td><td>${pct(item.benchmark_return_pct)}</td><td>${pct(item.quota_benchmark_return_pct)}</td><td>${pct(item.excess_vs_benchmark_pct)}<br><small>gegen Quote: ${pct(item.excess_vs_quota_benchmark_pct)}</small></td><td>${Number.isFinite(item.average_invested_pct) ? `${$number(item.average_invested_pct, 1)} %` : "–"}</td></tr>`).join("")}</table></div>`
+        : `<div class="section muted">Noch kein Benchmarkvergleich: Total-Return-Reihen in EUR fehlen für mindestens zwei vergleichbare Depotstände.</div>`;
+      const statsBlock = `<div class="section"><h3>Trades</h3><div class="detail-grid">
+        <div class="stat"><span>Abgeschlossene Trades</span><strong>${escapeHtml(stats.closed_trades ?? 0)}</strong></div>
+        <div class="stat"><span>Trefferquote</span><strong>${Number.isFinite(stats.hit_rate_pct) ? `${$number(stats.hit_rate_pct, 1)} %` : "–"}</strong></div>
+        <div class="stat"><span>Ø Ergebnis je Trade</span><strong>${money(stats.average_result_eur)} (${pct(stats.average_result_pct)})</strong></div>
+        <div class="stat"><span>Umschlag</span><strong>${Number.isFinite(stats.turnover_ratio) ? `${$number(stats.turnover_ratio, 2)}×` : "–"}${Number.isFinite(stats.turnover_annualized) ? ` (${$number(stats.turnover_annualized, 1)}× p. a.)` : ""}</strong></div>
+      </div>${Object.entries(stats.by_strategy_version || {}).map(([version, item]) => `<div class="muted">Strategie ${escapeHtml(version)}: ${escapeHtml(item.closed_trades)} Trades, Trefferquote ${Number.isFinite(item.hit_rate_pct) ? `${$number(item.hit_rate_pct, 1)} %` : "–"}, Ø ${pct(item.average_result_pct)}, Ausstiege ${escapeHtml(Object.entries(item.exit_triggers || {}).map(([key, count]) => `${key} ${count}`).join(", ") || "–")}</div>`).join("")}</div>`;
+      const journal = state.data.expert_layer?.recommendation_journal || {};
+      const cohort = journal.forward_cohort || {};
+      const categoryLabels = { idealfall: "Idealfall", guenstig: "Günstig", teuer: "Teuer" };
+      const cohortBlock = `<div class="section"><h3>Vorwärts-Validierung (${escapeHtml(cohort.cohort_id || "–")})</h3><div class="notice">Jeder Lauf hält Idealfall, günstig und teuer mit Kurs und Regelversion fest. Ergebnis nach 1/3/6/12 Monaten als Überrendite gegen MSCI World (EUR). Status: ${escapeHtml({ collecting: "sammelt Daten", not_started: "noch nicht gestartet" }[cohort.status] || cohort.status || "noch nicht gestartet")}${cohort.started_at ? `, seit ${escapeHtml(String(cohort.started_at).slice(0, 10))}` : ""}. Urteil frühestens ${escapeHtml(cohort.judgement_not_before || "nach ausreichend Daten")}.</div><table class="data-table"><tr><th>Kategorie</th><th>Beobachtungen</th><th>1 Monat: ausgewertet</th><th>Ø Überrendite 1 M</th><th>3 Monate: ausgewertet</th><th>Ø Überrendite 3 M</th></tr>${Object.entries(cohort.by_category || {}).map(([key, item]) => `<tr><td>${escapeHtml(categoryLabels[key] || key)}</td><td>${escapeHtml(item.observations ?? 0)}</td><td>${escapeHtml(item.by_horizon?.["1m"]?.evaluated ?? 0)}</td><td>${pct(item.by_horizon?.["1m"]?.average_excess_return_pct)}</td><td>${escapeHtml(item.by_horizon?.["3m"]?.evaluated ?? 0)}</td><td>${pct(item.by_horizon?.["3m"]?.average_excess_return_pct)}</td></tr>`).join("")}</table></div>`;
+      const changelog = state.data.expert_layer?.rule_changelog || {};
+      const changelogBlock = (changelog.entries || []).length
+        ? `<div class="section"><h3>Regeländerungsprotokoll (${escapeHtml(changelog.current_rules_version || "–")})</h3><table class="data-table"><tr><th>Datum</th><th>Version</th><th>Änderung</th></tr>${(changelog.entries || []).slice().reverse().map((item) => `<tr><td>${escapeHtml(item.date)}</td><td>${escapeHtml(item.version)}</td><td>${escapeHtml(item.change)}</td></tr>`).join("")}</table></div>`
         : "";
       $("paper-summary").innerHTML = `<div class="detail-grid">
         <div class="stat"><span>Depotwert</span><strong>${money(paper.equity)}</strong></div>
@@ -1155,12 +1184,12 @@
         <div class="stat"><span>Positionen / vorgemerkt</span><strong>${escapeHtml(paper.n_positions || 0)} / ${escapeHtml(paper.pending_orders || 0)}</strong></div>
         <div class="stat"><span>Maximaler Drawdown</span><strong>${Number.isFinite(paper.max_drawdown_pct) ? `${$number(paper.max_drawdown_pct, 1)} %` : "–"}</strong></div>
         <div class="stat"><span>Status</span><strong>${escapeHtml(paper.simulation_status || "unavailable")}</strong></div>
-      </div>${positionTable}${orderTable}${developmentTable}`;
+      </div>${benchmarkTable}${statsBlock}${positionTable}${orderTable}${developmentTable}${cohortBlock}${changelogBlock}`;
       const rules = paper.strategy || {};
       const activityTable = activity.length
         ? `<table class="data-table"><tr><th>Typ</th><th>Titel</th><th>Zeitpunkt</th><th>Kurs / Wert / Kosten</th><th>Begründung</th></tr>${activity.map((item) => `<tr><td>${escapeHtml(item.action || item.type || "–")}</td><td>${escapeHtml(item.symbol || "–")}</td><td>${escapeHtml(item.fill_observed_at || item.cancelled_at || item.created_at || item.timestamp || item.bar_date || "–")}<br><small>Signal: ${escapeHtml(item.signal_bar_date || "–")} · Fill: ${escapeHtml(item.fill_bar_date || "–")}</small></td><td>${Number.isFinite(item.execution_price) ? `${money(item.execution_price)} × ${$number(item.quantity, 4)} = ${money(item.gross_value)}` : "–"}<br><small>Gebühr: ${money(item.commission)} · FX: ${Number.isFinite(item.base_fx_usd) ? $number(item.base_fx_usd, 4) : "–"}</small>${Number.isFinite(item.realized_pnl) ? `<br><strong>Realisiert: ${money(item.realized_pnl)}</strong>` : ""}</td><td>${escapeHtml(thesisText(item))}${item.exit_trigger ? `<br><small>Verkaufsregel: ${escapeHtml(item.exit_trigger)}</small>` : ""}${item.cancel_reason ? `<br><small>Storno: ${escapeHtml(item.cancel_reason)}</small>` : ""}</td></tr>`).join("")}</table>`
         : `<div class="muted">Noch keine Aktivität.</div>`;
-      $("paper-activity").innerHTML = `<div class="notice">Simulation, kein echtes Geld. Strategieversion ${escapeHtml(paper.strategy_version || "Legacy")}. Historische Ereignisse bleiben unverändert. Neue Strategie 3: FX zum vorherigen Tageskurs, keine zeitgleiche Devisenausführung; alte Ereignisse behalten ihre damalige Konvention. Kein belastbarer Benchmark-Outperformancevergleich. Käufe: nur strikte Idealfälle. Ausführung dieses Datenstands: ${escapeHtml(rules.execution || "Legacy-Tages-Open")}.</div>
+      $("paper-activity").innerHTML = `<div class="notice">Simulation, kein echtes Geld. Strategieversion ${escapeHtml(paper.strategy_version || "Legacy")}. Historische Ereignisse bleiben unverändert. Strategie 4 (seit ${escapeHtml(((paper.strategy_history || []).find((item) => item.strategy_version === 4) || {}).start_date || "–")}): Signalbruch nur bestätigt (3 Tage Radar-Score unter 42 oder 3 Schlusskurse unter der Zonen-Invalidierung), RSI über 70 ist kein Verkaufssignal, 10 Handelstage Sperrfrist nach Verkauf, Stopp/Ziel in Handelswährung gegen Tagestief/-hoch. Einträge mit [Strategie 3] stammen aus dem Altverlauf und bleiben unverändert. Benchmarkvergleich oben nur deskriptiv, bei wenigen Monaten statistisch nicht belastbar. Käufe: nur strikte Idealfälle. Ausführung dieses Datenstands: ${escapeHtml(rules.execution || "Legacy-Tages-Open")}.</div>
         <div class="detail-grid">
           <div class="stat"><span>Hard-Stop</span><strong>${$number(rules.hard_stop_loss_pct, 0)} %</strong></div>
           <div class="stat"><span>Gewinnziel</span><strong>+${$number(rules.take_profit_pct, 0)} %</strong></div>
@@ -1202,6 +1231,11 @@
         $("coverage").textContent = percent(state.data.data_status.coverage_pct);
         $("freshness").textContent = percent(sessionFreshness(state.data).freshPct);
         $("failed-count").textContent = $number(state.data.data_status.failed_symbol_count, 0);
+        const degradedReasons = state.data.data_status.status === "degraded" ? (state.data.data_status.degraded_reasons || []) : [];
+        if (degradedReasons.length) {
+          $("degraded-banner").innerHTML = `<strong>Datenstand eingeschränkt:</strong> ${degradedReasons.map(escapeHtml).join(" · ")}`;
+          $("degraded-banner").hidden = false;
+        }
         const history = state.data.opportunity_history_status || {};
         const observations = history.observation_count || 0;
         const days = history.calendar_days || 0;
