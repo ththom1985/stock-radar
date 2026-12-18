@@ -95,7 +95,7 @@
  "_meta": {
   "schema": "stock-radar-earnings-tone-cache",
   "schema_version": 2,
-  "written_at": "2026-12-18T08:21:53+00:00",
+  "written_at": "2026-12-18T17:29:33+00:00",
   "refreshed": 3
  },
  "EIX": {
@@ -3421,35 +3421,35 @@
   "last_success_at": "2026-11-13T23:54:20+00:00"
  },
  "ADP": {
-  "score": 60.0,
-  "direction": "positive",
+  "score": 47.0,
+  "direction": "neutral",
   "transcript_status": "prepared-only",
   "analysis_method": "free_financial_lexicon_v1",
-  "current_tone": 60,
-  "previous_tone": 51,
-  "tone_shift": 9,
-  "hedging_shift": -1,
+  "current_tone": 51,
+  "previous_tone": 57,
+  "tone_shift": -6,
+  "hedging_shift": -3,
   "qa_evasiveness_shift": null,
   "qa_status": "not_available",
   "cfo_tone_shift": null,
   "cfo_weight": null,
-  "reason": "Free lexicon: positive/negative 36/18 vs 49/30; Q&A/CFO unavailable.",
+  "reason": "Free lexicon: positive/negative 9/3 vs 29/18; Q&A/CFO unavailable.",
   "current_period": {
-   "period": "2026-07-29",
-   "filing_date": "2026-07-29",
+   "period": "2026-11-19",
+   "filing_date": "2026-11-19",
    "source": "SEC EDGAR 8-K exhibit",
-   "source_url": "https://www.sec.gov/Archives/edgar/data/8670/000000867026000025/q4fy26exhibit99.htm"
+   "source_url": "https://www.sec.gov/Archives/edgar/data/8670/000095014226003130/0000950142-26-003130.txt"
   },
   "previous_period": {
-   "period": "2026-06-26",
-   "filing_date": "2026-06-26",
+   "period": "2026-10-28",
+   "filing_date": "2026-10-28",
    "source": "SEC EDGAR 8-K exhibit",
-   "source_url": "https://www.sec.gov/Archives/edgar/data/8670/000095014226001884/eh260799361_ex1002.htm"
+   "source_url": "https://www.sec.gov/Archives/edgar/data/8670/000000867026000033/q1fy27exhibit99.htm"
   },
   "source": "free earnings text + transparent financial lexicon",
   "expected_delay": "source publication time",
-  "fetched_at": "2026-09-11T21:10:59+00:00",
-  "last_success_at": "2026-09-11T21:10:59+00:00"
+  "fetched_at": "2026-12-18T17:29:25+00:00",
+  "last_success_at": "2026-12-18T17:29:25+00:00"
  },
  "LAD": {
   "score": 62.0,
@@ -13626,5 +13626,67 @@
   "expected_delay": "source publication time",
   "fetched_at": "2026-12-18T08:21:53+00:00",
   "last_success_at": "2026-12-18T08:21:53+00:00"
+ },
+ "EXR": {
+  "score": 46.0,
+  "direction": "neutral",
+  "transcript_status": "prepared-only",
+  "analysis_method": "free_financial_lexicon_v1",
+  "current_tone": 48,
+  "previous_tone": 52,
+  "tone_shift": -4,
+  "hedging_shift": 0,
+  "qa_evasiveness_shift": null,
+  "qa_status": "not_available",
+  "cfo_tone_shift": null,
+  "cfo_weight": null,
+  "reason": "Free lexicon: positive/negative 19/23 vs 16/12; Q&A/CFO unavailable.",
+  "current_period": {
+   "period": "2026-10-27",
+   "filing_date": "2026-10-27",
+   "source": "SEC EDGAR 8-K exhibit",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/1289490/000128949026000061/q32026ex991earningsrelease.htm"
+  },
+  "previous_period": {
+   "period": "2026-07-28",
+   "filing_date": "2026-07-28",
+   "source": "SEC EDGAR 8-K exhibit",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/1289490/000128949026000048/q22026ex991earningsrelease.htm"
+  },
+  "source": "free earnings text + transparent financial lexicon",
+  "expected_delay": "source publication time",
+  "fetched_at": "2026-12-18T17:29:21+00:00",
+  "last_success_at": "2026-12-18T17:29:21+00:00"
+ },
+ "BRO": {
+  "score": 33.0,
+  "direction": "negative",
+  "transcript_status": "prepared-only",
+  "analysis_method": "free_financial_lexicon_v1",
+  "current_tone": 48,
+  "previous_tone": 61,
+  "tone_shift": -13,
+  "hedging_shift": 4,
+  "qa_evasiveness_shift": null,
+  "qa_status": "not_available",
+  "cfo_tone_shift": null,
+  "cfo_weight": null,
+  "reason": "Free lexicon: positive/negative 33/37 vs 51/25; Q&A/CFO unavailable.",
+  "current_period": {
+   "period": "2026-10-26",
+   "filing_date": "2026-10-26",
+   "source": "SEC EDGAR 8-K exhibit",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/79282/000119312526432142/bro-ex99_1.htm"
+  },
+  "previous_period": {
+   "period": "2026-09-09",
+   "filing_date": "2026-09-10",
+   "source": "SEC EDGAR 8-K exhibit",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/79282/000119312526386867/bro-ex99_1.htm"
+  },
+  "source": "free earnings text + transparent financial lexicon",
+  "expected_delay": "source publication time",
+  "fetched_at": "2026-12-18T17:29:33+00:00",
+  "last_success_at": "2026-12-18T17:29:33+00:00"
  }
 }
