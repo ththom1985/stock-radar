@@ -13,6 +13,7 @@ from .data_quality import (
 )
 from .identity import enrich_identity
 from .persistence import schema_meta, utc_now
+from .altman import distress_text, is_distress
 from .sweet_spot import FORMULA as SWEET_SPOT_FORMULA
 from .sweet_spot import MODEL_VERSION as SWEET_SPOT_MODEL_VERSION
 from .sweet_spot import SOURCE_FAMILY_DEFINITION
@@ -573,6 +574,22 @@ def _valuation_thesis(
     }
 
 
+def _local_money(row: dict[str, Any]):
+    """Format a USD-normalized level in the instrument's trading currency."""
+    currency = str(row.get("currency") or "USD")
+    rate = row.get("fx_usd")
+    if currency == "USD":
+        rate = 1.0
+    if not (_finite(rate) and rate > 0):
+        return lambda value: f"{value:.2f} USD"
+    # Same convention as the dashboard: value / fx_usd in the quoted unit
+    # (GBp stays pence, labelled GBp).
+    def money(value: float) -> str:
+        return f"{value / rate:.2f} {currency}"
+
+    return money
+
+
 def _entry_thesis(
     row: dict[str, Any],
     *,
@@ -622,18 +639,22 @@ def _entry_thesis(
             counter.append(f"RSI {rsi:.1f}: technisch überkauft.")
         elif rsi < 30:
             counter.append(f"RSI {rsi:.1f}: starke Schwäche, keine bestätigte Wende.")
+    # Audit 2026-12 (K2): ``price``/SMA/support are USD-normalized. Texts show
+    # the trading currency with its code, e.g. MUV2.DE "570.00 EUR", never a
+    # bare USD number.
+    money = _local_money(row)
     if all(_finite(value) for value in (price, sma50)):
         if price >= sma50:
-            why.append(f"Schlusskurs {price:.2f} liegt über SMA50 {sma50:.2f}.")
+            why.append(f"Schlusskurs {money(price)} liegt über SMA50 {money(sma50)}.")
         else:
-            counter.append(f"Schlusskurs {price:.2f} liegt unter SMA50 {sma50:.2f}.")
-        confirms.append(f"Nächste abgeschlossene Tagesbars halten/erobern SMA50 {sma50:.2f}.")
+            counter.append(f"Schlusskurs {money(price)} liegt unter SMA50 {money(sma50)}.")
+        confirms.append(f"Nächste abgeschlossene Tagesbars halten/erobern SMA50 {money(sma50)}.")
     if all(_finite(value) for value in (price, sma200)):
         if price >= sma200:
-            support_evidence.append(f"Schlusskurs {price:.2f} liegt über SMA200 {sma200:.2f}.")
+            support_evidence.append(f"Schlusskurs {money(price)} liegt über SMA200 {money(sma200)}.")
         else:
-            counter.append(f"Schlusskurs {price:.2f} liegt unter SMA200 {sma200:.2f}.")
-        invalidates.append(f"Nachhaltiger Schluss unter SMA200 {sma200:.2f} schwächt das Regime.")
+            counter.append(f"Schlusskurs {money(price)} liegt unter SMA200 {money(sma200)}.")
+        invalidates.append(f"Nachhaltiger Schluss unter SMA200 {money(sma200)} schwächt das Regime.")
     if all(_finite(value) for value in (macd_hist, macd_prev)):
         if macd_hist > macd_prev:
             why.append(f"MACD-Histogramm steigt von {macd_prev:.3f} auf {macd_hist:.3f}.")
@@ -651,15 +672,15 @@ def _entry_thesis(
     if _finite(support) and _finite(support_pct) and _finite(atr_pct):
         distance = abs(support_pct)
         support_text = (
-            f"Nächster Support {support:.2f} liegt {distance:.1f}% entfernt; ATR {atr_pct:.1f}%."
+            f"Nächster Support {money(support)} liegt {distance:.1f}% entfernt; ATR {atr_pct:.1f}%."
         )
         if distance <= max(atr_pct * 2, 3):
             why.append(support_text)
             support_evidence.append(support_text)
         else:
             counter.append(support_text)
-        confirms.append(f"Support {support:.2f} hält auf abgeschlossener Tagesbasis.")
-        invalidates.append(f"Schluss unter Support {support:.2f} negiert den Support-Kontext.")
+        confirms.append(f"Support {money(support)} hält auf abgeschlossener Tagesbasis.")
+        invalidates.append(f"Schluss unter Support {money(support)} negiert den Support-Kontext.")
     if isinstance(row.get("earnings_in_days"), int) and 0 <= row["earnings_in_days"] <= 7:
         counter.append(f"Ergebnistermin in {row['earnings_in_days']} Tagen: erhöhter Ereigniskontext.")
     if row.get("falling_knife"):
@@ -854,8 +875,10 @@ def enrich_row(
     earnings_days = row.get("earnings_in_days")
     if isinstance(earnings_days, int) and 0 <= earnings_days <= 7:
         warnings.append(f"📅 Unternehmenszahlen in {earnings_days} Tagen: Ereignisrisiko")
-    if _fundamentals_complete(row) and _finite(row.get("altman_z")) and row["altman_z"] < 1.81:
-        warnings.append(f"⚠️ Kritischer Altman-Z-Wert ({row['altman_z']:.2f})")
+    if _fundamentals_complete(row) and distress_text(row):
+        warnings.append(
+            f"⚠️ Kritischer Altman-{row.get('altman_variant') or 'Z'}-Wert ({row['altman_z']:.2f})"
+        )
     row["risk_warnings"] = list(dict.fromkeys(warnings))
     row["risk_context"] = {
         **_provenance(
@@ -878,8 +901,7 @@ def enrich_row(
             or (downside and downside.get("risk") == "hoch")
             or (
                 _fundamentals_complete(row)
-                and _finite(row.get("altman_z"))
-                and row["altman_z"] < 1.81
+                and is_distress(row)
             )
         ),
     }
@@ -1137,8 +1159,7 @@ def build_insight_rankings(
                 or downside.get("risk") == "hoch"
                 or (
                     _fundamentals_complete(row)
-                    and _finite(row.get("altman_z"))
-                    and row["altman_z"] < 1.81
+                    and is_distress(row)
                 )
             )
             if (
@@ -1495,7 +1516,7 @@ def enrich_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
     enriched = copy.deepcopy(snapshot)
     status = enriched.get("data_status") or {}
     enabled = (
-        status.get("status") == "ok"
+        status.get("status") in {"ok", "degraded"}
         and status.get("data_actionable") is True
         and not status.get("blocking_reasons")
     )

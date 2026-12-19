@@ -24,7 +24,19 @@ COMPANYFACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.jso
 MAX_AGE_DAYS = 30
 TICKER_MAP_MAX_AGE_DAYS = 7
 REQUEST_PAUSE_SECONDS = 0.12
-PARSER_VERSION = 2
+# v3 (audit 2026-12, K4): duration facts must span one fiscal year
+# (350-380 days); per-metric filing dates kept for split adjustment.
+PARSER_VERSION = 3
+ANNUAL_MIN_DAYS = 350
+ANNUAL_MAX_DAYS = 380
+DURATION_METRICS = {
+    "revenue",
+    "net_income",
+    "operating_cash_flow",
+    "capex",
+    "diluted_eps",
+    "diluted_shares",
+}
 _EDGE_NOISE = "\ufeff\u200b\u2060 \t\r\n"
 
 TAG_CANDIDATES = {
@@ -129,7 +141,23 @@ def load_sec_ticker_map(user_agent, force=False):
     return symbols
 
 
-def _annual_points(companyfacts, candidates):
+def _period_days(start, end):
+    try:
+        return (
+            datetime.fromisoformat(str(end)).date()
+            - datetime.fromisoformat(str(start)).date()
+        ).days
+    except (TypeError, ValueError):
+        return None
+
+
+def _annual_points(companyfacts, candidates, duration=False):
+    """Annual facts only.
+
+    A 10-K tags quarterly comparatives with ``fp == "FY"`` as well (TSLA's Q1-Q3
+    EPS were read as annual values). Duration facts therefore need a start date
+    and a period of 350-380 days; instant (balance-sheet) facts have no start.
+    """
     us_gaap = ((companyfacts.get("facts") or {}).get("us-gaap") or {})
     entries = []
     for tag in candidates:
@@ -149,6 +177,10 @@ def _annual_points(companyfacts, candidates):
             value = item.get("val")
             if not isinstance(value, (int, float)):
                 continue
+            if duration:
+                days = _period_days(item.get("start"), item.get("end"))
+                if days is None or not ANNUAL_MIN_DAYS <= days <= ANNUAL_MAX_DAYS:
+                    continue
             entries.append(
                 {
                     "tag": tag,
@@ -177,13 +209,18 @@ def _annual_points(companyfacts, candidates):
 def parse_companyfacts(payload):
     """Reduce a raw SEC payload to a bounded, auditable five-year series."""
     series = {
-        metric: _annual_points(payload, candidates)
+        metric: _annual_points(payload, candidates, duration=metric in DURATION_METRICS)
         for metric, candidates in TAG_CANDIDATES.items()
     }
     periods = {}
     for metric, points in series.items():
         for point in points:
             periods.setdefault(point["end"], {})[metric] = point["value"]
+            if metric in {"diluted_eps", "diluted_shares"}:
+                # Per-share facts are stated on the share basis of their filing.
+                periods[point["end"]][f"{metric}_filed"] = point.get("filed")
+            if metric in DURATION_METRICS and point.get("start"):
+                periods[point["end"]].setdefault("period_start", point["start"])
             periods[point["end"]].setdefault("filed", point.get("filed"))
             periods[point["end"]].setdefault("form", point.get("form"))
             periods[point["end"]].setdefault("accession", point.get("accession"))
@@ -273,6 +310,15 @@ def fetch_sec_companyfacts(symbols, max_new=None, force=False, verbose=True):
     limit = max_new
     if limit is None:
         limit = int(os.environ.get("STOCK_RADAR_SEC_MAX", "25"))
+        # A parser upgrade invalidates cached reductions; rebuild them faster
+        # than the normal 30-day refresh (SEC fair access: <= 10 requests/s).
+        upgrades = sum(
+            isinstance(cache.get(symbol), dict)
+            and cache[symbol].get("parser_version") != PARSER_VERSION
+            for symbol in candidates
+        )
+        # About 1,800 cached issuers: 300 extra per run rebuilds them in ~6 runs.
+        limit += min(upgrades, int(os.environ.get("STOCK_RADAR_SEC_UPGRADE_MAX", "300")))
     candidates = candidates[: max(0, limit)]
     failures = {}
     for index, symbol in enumerate(candidates, 1):

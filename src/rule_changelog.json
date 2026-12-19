@@ -1,0 +1,78 @@
+{
+  "schema": "stock-radar-rule-changelog",
+  "schema_version": 1,
+  "note": "Regeländerungsprotokoll. Jede Änderung an Kauf-, Verkaufs-, Bewertungs- oder Messregeln bekommt hier eine Zeile mit Datum, Version und Änderung, bevor sie live geht. Neue Einträge nur anhängen, alte nie umschreiben. 'date' ist das Datum der Einreichung; wirksam wird eine Änderung mit dem ersten Datenlauf nach dem Merge (siehe strategy_history im Papierdepot).",
+  "current_rules_version": "rules-2026-12-05",
+  "entries": [
+    {
+      "date": "2026-09-03",
+      "version": "paper-2",
+      "component": "papierdepot",
+      "change": "Automatisches Papierdepot neu gestartet (10.000 EUR, Ausführung zur nächsten Eröffnung, nur US-Titel).",
+      "source": "Commit 'Launch automated paper portfolio'"
+    },
+    {
+      "date": "2026-09-07",
+      "version": "paper-3",
+      "component": "papierdepot",
+      "change": "Strategie 3: kausale Orderpolitik, FX zum vorherigen Tageskurs; Ausstieg bei Radar-Score unter 42 oder Tagesrichtung NEGATIVE an einem einzigen Tag.",
+      "source": "Commit 'Fix research methodology, causal paper execution and session freshness'"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "paper-4",
+      "component": "papierdepot",
+      "change": "Strategie 4: Signalbruch nur bestätigt (Radar-Score unter 42 an 3 aufeinanderfolgenden Tagesbars oder 3 Schlusskurse unter der beim Kauf eingefrorenen Zonen-Invalidierung); RSI über 70 kein Verkaufssignal; Sperrfrist 10 US-Handelstage nach Verkauf; Hard-Stop gegen Tagestief, Gewinnziel gegen Tageshoch, gemessen in Handelswährung. Schwellen -10 %, +30 %, Trailing 8 % ab +12 %, 180 Tage unverändert.",
+      "source": "Audit 2026-12 K3, S1"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "paper-4",
+      "component": "papierdepot",
+      "change": "Länderlimit von 4 auf das Positionsziel 10 angehoben (US-Universum kann voll investieren).",
+      "source": "Audit 2026-12 M4"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "radar-daily-signal-2",
+      "component": "radar",
+      "change": "Tagessignal: RSI ab 70 zählt nicht mehr als Short-Stimme (Stärke ist Kontext, kein Verkauf).",
+      "source": "Audit 2026-12 K3"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "data-status-2",
+      "component": "datenqualität",
+      "change": "Markt mit 0 % frischen Tagesbars oder ältere Bars als im vorigen Stand: data_status 'degraded' mit Grund und Hinweisbalken; verworfene Rohzeilen werden protokolliert; Nachabruf über Ticker.history(period='5d').",
+      "source": "Audit 2026-12 K1"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "altman-2",
+      "component": "bewertung",
+      "change": "Altman: Finanzwerte, Versicherer, REITs/Immobilien, Versorger ausgenommen; Original-Z nur US-Industrie, sonst Z''; fehlende Posten ergeben keinen Wert; Marktkapitalisierung in Berichtswährung.",
+      "source": "Audit 2026-12 K5"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "valuation-history-2",
+      "component": "bewertung",
+      "change": "Eigene Bewertungshistorie: nur Jahresperioden 350 bis 380 Tage, Split-Faktor für EPS/Aktien, Kurse ohne Dividendenbereinigung, Median statt Mittelwert.",
+      "source": "Audit 2026-12 K4, M2"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "benchmark-2",
+      "component": "messung",
+      "change": "Benchmark: MSCI World thesaurierend in EUR (EUNL.DE) als Standard, S&P 500 Total Return in EUR; zusätzliche Kurve bei Depot-Investitionsquote; Trefferquote, Ergebnis je Trade, Umschlag.",
+      "source": "Audit 2026-12 M5"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "forward-cohort-1",
+      "component": "validierung",
+      "change": "Vorwärts-Kohorte 'radar-kategorien-v1' gestartet: jeder Lauf protokolliert Idealfall, günstig und teuer mit Kurs und Regelversion; Ergebnisse nach 1/3/6/12 Monaten mit Überrendite gegen MSCI World (EUR). Urteil frühestens ab etwa 100 abgeschlossenen Fällen je Kategorie und 2 bis 3 Jahren.",
+      "source": "Audit 2026-12 M12"
+    }
+  ]
+}

@@ -25,6 +25,8 @@ from .config import DATA, OUTPUT, TOP_N
 from .congress_trades import fetch_congress_signals
 from .data_quality import OUTPUT_SCHEMA, OUTPUT_SCHEMA_VERSION, build_data_status
 from .deep_fundamentals import fetch_deep
+from .altman import MODEL_VERSION as ALTMAN_MODEL_VERSION, assess_altman
+from .rule_changelog import current_rules_version, load_rule_changelog
 from .earnings import days_until, fetch_earnings
 from .earnings_tone import fetch_earnings_tone_signals
 from .expert_layer import (
@@ -84,8 +86,10 @@ from .probability_inference import (
     load_probability_validation_summary,
 )
 from .recommendation_journal import (
+    JOURNAL_BENCHMARK,
     evaluate_mature_observations,
     journal_summary,
+    record_category_observations,
     record_top_observations,
     record_confluence_observations,
 )
@@ -323,6 +327,11 @@ def _convert_to_usd(row: dict, rate: float) -> None:
         if isinstance(row.get("raw_close_local"), (int, float))
         else None
     )
+    for side in ("high", "low"):
+        local = row.get(f"raw_{side}_local")
+        row[f"raw_{side}_usd"] = (
+            local * rate if isinstance(local, (int, float)) else None
+        )
     row["dividend_usd"] = (
         row["dividend_local"] * rate
         if isinstance(row.get("dividend_local"), (int, float))
@@ -401,26 +410,28 @@ def _paper_eligibility(row: dict) -> dict:
     return {"eligible": not reasons, "reasons": reasons}
 
 
+BENCHMARK_SYMBOLS = {
+    # Audit 2026-12 (M5): default comparison is a total-return series in EUR.
+    # EUNL.DE = iShares Core MSCI World UCITS ETF (Acc), Xetra, EUR, thesaurierend.
+    "world_tr_eur": ("EUNL.DE", "EUR"),
+    # S&P 500 Total Return index (USD), converted with the same-day EURUSD close.
+    "sp500_tr_eur": ("^SP500TR", "USD"),
+    # Price-only legacy series kept for continuity of the stored curve.
+    "sp500": ("^GSPC", "USD"),
+    "ndx": ("^NDX", "USD"),
+    "world": ("URTH", "USD"),
+}
+PRIMARY_BENCHMARK = "world_tr_eur"
+TOTAL_RETURN_BENCHMARKS = ("world_tr_eur", "sp500_tr_eur")
+
+
 def _fetch_benchmarks(now: datetime) -> tuple[dict, dict, dict]:
-    symbols = {"sp500": "^GSPC", "ndx": "^NDX", "world": "URTH"}
     fetched = fetch_prices_with_status(
-        [*symbols.values(), "EURUSD=X"],
-        period="3mo",
+        [symbol for symbol, _ in BENCHMARK_SYMBOLS.values()] + ["EURUSD=X"],
+        period="1y",
         now=now,
         verbose=False,
     )
-    values = {}
-    for name, symbol in symbols.items():
-        frame = fetched.prices.get(symbol)
-        info = fetched.bar_info.get(symbol)
-        if frame is not None and info:
-            values[name] = {
-                "value": float(frame["Close"].iloc[-1]),
-                "bar_date": info["bar_date"],
-                "bar_timestamp": info["bar_timestamp"],
-                "source_interval": "1d",
-                "completed_bars_only": True,
-            }
     eurusd = fetched.prices.get("EURUSD=X")
     fx_bars = {}
     if eurusd is not None:
@@ -429,16 +440,64 @@ def _fetch_benchmarks(now: datetime) -> tuple[dict, dict, dict]:
                 "open": float(bar["RawOpen"]),
                 "close": float(bar["RawClose"]),
             }
-    for benchmark in values.values():
-        fx = (fx_bars.get(benchmark["bar_date"]) or {}).get("close")
-        benchmark["source_value_usd"] = benchmark["value"]
-        benchmark["currency"] = "EUR" if fx and fx > 0 else "USD"
-        benchmark["comparison_status"] = "descriptive_only_not_comparable_total_return"
-        if fx and fx > 0:
-            benchmark["value"] /= fx
+    values = {}
+    for name, (symbol, currency) in BENCHMARK_SYMBOLS.items():
+        frame = fetched.prices.get(symbol)
+        info = fetched.bar_info.get(symbol)
+        if frame is None or not info:
+            continue
+        # Total-return ETF/index level: the adjusted close for the ETF, the
+        # index level itself for ^SP500TR (both reinvest distributions).
+        series_local = {
+            index.date().isoformat(): float(close)
+            for index, close in frame["Close"].dropna().items()
+        }
+        series_eur = {}
+        for day, close in series_local.items():
+            if currency == "EUR":
+                series_eur[day] = close
+            else:
+                fx = (fx_bars.get(day) or {}).get("close")
+                if fx and fx > 0:
+                    series_eur[day] = close / fx
+        latest = float(frame["Close"].iloc[-1])
+        fx = (fx_bars.get(info["bar_date"]) or {}).get("close")
+        benchmark = {
+            "symbol": symbol,
+            "value": latest,
+            "source_value": latest,
+            "source_currency": currency,
+            "bar_date": info["bar_date"],
+            "bar_timestamp": info["bar_timestamp"],
+            "source_interval": "1d",
+            "completed_bars_only": True,
+            "total_return": name in TOTAL_RETURN_BENCHMARKS,
+            "comparison_status": (
+                "total_return_eur" if name in TOTAL_RETURN_BENCHMARKS
+                else "descriptive_only_price_index"
+            ),
+            "series_eur": series_eur,
+        }
+        if currency == "EUR":
+            benchmark["currency"] = "EUR"
+        elif fx and fx > 0:
+            benchmark["source_value_usd"] = latest
+            benchmark["value"] = latest / fx
             benchmark["base_fx_usd"] = fx
-            benchmark["fx_bar_date"] = benchmark["bar_date"]
+            benchmark["fx_bar_date"] = info["bar_date"]
+            benchmark["currency"] = "EUR"
+        else:
+            benchmark["source_value_usd"] = latest
+            benchmark["currency"] = "USD"
+        values[name] = benchmark
     return values, fetched.failed_symbols, fx_bars
+
+
+def _rule_changelog_or_error() -> dict:
+    try:
+        return load_rule_changelog()
+    except (OSError, ValueError) as exc:
+        return {"status": "error", "error": str(exc)[:200], "entries": []}
 
 
 def _partition_rankings(rows: list[dict], top_n: int = TOP_N) -> dict:
@@ -545,6 +604,8 @@ def run(with_news=True, with_fundamentals=True):
                 "longterm_reasons": longterm_reasons,
                 "raw_open_local": _json_value(features.get("raw_open")),
                 "raw_close_local": _json_value(features.get("raw_close")),
+                "raw_high_local": _json_value(features.get("raw_high")),
+                "raw_low_local": _json_value(features.get("raw_low")),
                 "dividend_local": _json_value(features.get("dividend")),
                 "stock_split": _json_value(features.get("stock_split")),
                 "avg_dollar_volume_20_local": _json_value(
@@ -719,7 +780,24 @@ def run(with_news=True, with_fundamentals=True):
     for row in rows:
         deep_row = deep.get(row["symbol"], {})
         row["piotroski"] = deep_row.get("piotroski")
-        row["altman_z"] = deep_row.get("altman_z")
+        # Audit 2026-12 (K5): sector exclusion, Z/Z'' variant, no zero-filled
+        # items, market cap converted into the reporting currency.
+        row.update(
+            assess_altman(
+                deep_row.get("altman_components")
+                if deep_row.get("altman_model_version") == ALTMAN_MODEL_VERSION
+                else None,
+                sector=row.get("sector"),
+                industry=row.get("industry"),
+                country=row.get("provider_country"),
+                market_cap=row.get("market_cap_local"),
+                market_cap_currency=row.get("reported_currency") or row.get("currency"),
+                financial_currency=deep_row.get("financial_currency"),
+                rates_to_usd=fx_result.rates,
+            )
+            if row.get("asset_type") == COMPANY_EQUITY
+            else {"altman_z": None, "altman_distress": False, "altman_status": "not_applicable"}
+        )
         score, met, failed = minervini(row, row.get("rs_rating"))
         row["minervini_score"] = score
         row["minervini_met"] = met
@@ -874,6 +952,11 @@ def run(with_news=True, with_fundamentals=True):
         now=now,
         extra_blockers=fx_blockers,
         feature_coverage=feature_counts,
+        previous_bar_dates={
+            str(item.get("symbol")): str(item.get("bar_date"))
+            for item in previous_snapshot.get("all") or []
+            if isinstance(item, dict) and item.get("symbol") and item.get("bar_date")
+        },
     )
     stale_or_invalid = set(data_status.get("stale_symbols") or [])
     stale_or_invalid.update(data_status.get("missing_bar_date_symbols") or [])
@@ -1018,11 +1101,6 @@ def run(with_news=True, with_fundamentals=True):
         price_histories=fetched.prices,
     )
     expert_rankings = build_expert_rankings(rows, top_n=TOP_N)
-    if not market_data_only:
-        evaluate_mature_observations(fetched.prices)
-        record_top_observations(rows, expert_rankings, now.isoformat())
-        record_confluence_observations(rows, now.isoformat())
-    recommendation_journal = journal_summary()
     rankings_by_currency_asset = rehydrate_rankings(
         rankings_by_currency_asset,
         rows,
@@ -1054,6 +1132,25 @@ def run(with_news=True, with_fundamentals=True):
         if not market_data_only
         else ({}, {}, {})
     )
+    benchmark_series = {
+        name: benchmark.pop("series_eur", None) or {}
+        for name, benchmark in benchmarks.items()
+        if isinstance(benchmark, dict)
+    }
+    if not market_data_only:
+        # Audit 2026-12 (M12): outcomes carry the excess return against the
+        # EUR total-return benchmark; categories form the forward cohort.
+        evaluate_mature_observations(
+            fetched.prices,
+            benchmark_series=benchmark_series.get(JOURNAL_BENCHMARK),
+            eurusd_by_date=paper_fx_bars,
+        )
+        record_top_observations(rows, expert_rankings, now.isoformat())
+        record_confluence_observations(rows, now.isoformat())
+        record_category_observations(
+            rows, preliminary_question_views, now.isoformat(), current_rules_version()
+        )
+    recommendation_journal = journal_summary()
     price_action_rows = [
         row
         for row in fresh_rows
@@ -1071,6 +1168,7 @@ def run(with_news=True, with_fundamentals=True):
             entry_symbols=ideal_entry_symbols,
             entry_theses=ideal_entries,
             base_fx_bars=paper_fx_bars,
+            benchmark_series=benchmark_series,
         )
         if not market_data_only and paper_fx_bars
         else {
@@ -1186,6 +1284,7 @@ def run(with_news=True, with_fundamentals=True):
             "source_catalog": EXPERT_SOURCE_CATALOG,
             "rankings": expert_rankings,
             "recommendation_journal": recommendation_journal,
+            "rule_changelog": _rule_changelog_or_error(),
         },
         "probability_validation": probability_validation,
         "probability_baselines": probability_baselines,
