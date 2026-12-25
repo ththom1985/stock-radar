@@ -5,6 +5,7 @@ projections or sparsely covered optional features.
 """
 from __future__ import annotations
 
+import faulthandler
 import math
 import os
 import re
@@ -1326,4 +1327,7 @@ def run(with_news=True, with_fundamentals=True):
 
 
 if __name__ == "__main__":
+    # Name the blocking call in the CI log when a run stalls.
+    faulthandler.dump_traceback_later(20 * 60, repeat=True)
     run()
+    faulthandler.cancel_dump_traceback_later()
