@@ -36,12 +36,24 @@ def _read_jsonl(path):
     return rows
 
 
+# The full signal payload was ~90% of the log and is never read back. It pushed
+# the file past GitHub's 100 MB limit on 2026-12-20. Tier and contributing groups
+# remain; older payloads stay available in the git history.
+RETIRED_FIELDS = frozenset({"alternative_signals"})
+
+
 def _write_jsonl(path, rows):
     resolved = effective_path(path, for_write=True)
     resolved.parent.mkdir(parents=True, exist_ok=True)
     temporary = resolved.with_name(f".{resolved.name}.{os.getpid()}.tmp")
     text = "".join(
-        json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in rows
+        json.dumps(
+            {key: value for key, value in row.items() if key not in RETIRED_FIELDS},
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        + "\n"
+        for row in rows
     )
     with temporary.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
@@ -89,7 +101,6 @@ def record_top_observations(rows, rankings, generated_at):
                     "signal": analysis.get("signal"),
                     "evidence_quality": analysis.get("evidence_quality"),
                     "components": detail.get("components"),
-                    "alternative_signals": source.get("alternative_signals") or {},
                     "confluence_tier": (
                         source.get("alternative_signals") or {}
                     ).get("confluence_tier"),
@@ -135,7 +146,6 @@ def record_confluence_observations(rows, generated_at):
                 "signal": "confluence_active",
                 "confluence_tier": alternative.get("confluence_tier"),
                 "contributing_groups": alternative.get("contributing_groups") or [],
-                "alternative_signals": alternative,
                 "actionable": False,
             }
         )

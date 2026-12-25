@@ -33,8 +33,22 @@ jobs:
 
       - run: python -m pip install -r requirements-ci.txt
       - run: python -m unittest discover -s tests -v
-      - run: python -m src.analyze
+      - name: Build completed-daily snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Occasional runs stall for ~95 minutes. Stop at 45 and retry once;
+          # both attempts still fit into the 120-minute job limit.
+          for attempt in 1 2; do
+            code=0
+            timeout --kill-after=30s 45m python -m src.analyze || code=$?
+            if [ "$code" -eq 0 ]; then exit 0; fi
+            if [ "$code" -ne 124 ] && [ "$code" -ne 137 ]; then exit "$code"; fi
+            echo "::warning title=Analysis stalled::Attempt ${attempt} of 2 exceeded 45 minutes; see the stack dump above."
+          done
+          exit 1
         env:
+          PYTHONUNBUFFERED: "1"
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           FINRA_CLIENT_ID: ${{ secrets.FINRA_CLIENT_ID }}
@@ -48,6 +62,9 @@ jobs:
       - run: python -m src.export_static
       - name: Compress full snapshot
         run: gzip -n -c -9 data/output/latest.json > data/output/latest.json.gz
+
+      - name: Check file sizes against the GitHub limit
+        run: python -m src.size_guard
 
       - name: Publish complete data transaction
         id: publish

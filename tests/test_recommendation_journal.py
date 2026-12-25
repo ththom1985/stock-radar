@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -41,6 +42,40 @@ class RecommendationJournalTests(unittest.TestCase):
             self.assertEqual(added[0]["confluence_tier"], "three_group")
             self.assertEqual(len(added[0]["contributing_groups"]), 3)
             self.assertEqual(duplicate, [])
+
+    def test_retired_payload_is_dropped_from_new_and_existing_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "recommendations.jsonl"
+            legacy = {
+                "id": "legacy",
+                "symbol": "OLD",
+                "price_local": 5.0,
+                "confluence_tier": "three_group",
+                "alternative_signals": {"signals": {"insider": {"score": 80}}},
+            }
+            log_path.write_text(json.dumps(legacy) + "\n", encoding="utf-8")
+            rows = [{
+                "symbol": "AAA",
+                "bar_date": "2026-08-25",
+                "price_local": 10,
+                "alternative_signals": {
+                    "activation_status": "active",
+                    "confluence_score": 70,
+                    "confluence_tier": "three_group",
+                    "contributing_groups": [{"group": "insider", "score": 80}],
+                },
+            }]
+            with patch.object(journal, "LOG_PATH", log_path):
+                journal.record_confluence_observations(
+                    rows, "2026-08-25T18:00:00+00:00"
+                )
+                stored = journal._read_jsonl(log_path)
+        legacy.pop("alternative_signals")
+        self.assertEqual(stored[0], legacy)
+        self.assertEqual(stored[1]["symbol"], "AAA")
+        self.assertEqual(stored[1]["confluence_tier"], "three_group")
+        self.assertEqual(len(stored[1]["contributing_groups"]), 1)
+        self.assertNotIn("alternative_signals", stored[1])
 
     def test_records_once_and_appends_mature_outcome(self):
         with tempfile.TemporaryDirectory() as directory:
