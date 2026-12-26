@@ -370,7 +370,8 @@ class StaticExportTests(ProjectTempMixin, unittest.TestCase):
         self.assertIn("--cp-danger", html)
         self.assertEqual(html.count('id="detail"'), 1)
         self.assertIn('<script src="freshness.js"></script>', html)
-        self.assertIn('status.status !== "ok"', html)
+        # Audit 2026-12 (K1): "degraded" renders with a banner, "blocked" does not.
+        self.assertIn('["ok", "degraded"].includes(status.status)', html)
         self.assertIn("status.data_actionable !== true", html)
         self.assertIn("(status.blocking_reasons || []).length", html)
         self.assertIn("sessionFreshness(data, nowMs).researchFailures", html)
