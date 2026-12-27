@@ -95,7 +95,7 @@
  "_meta": {
   "schema": "stock-radar-earnings-tone-cache",
   "schema_version": 2,
-  "written_at": "2026-12-26T21:58:44+00:00",
+  "written_at": "2026-12-27T09:00:34+00:00",
   "refreshed": 3
  },
  "EIX": {
@@ -5549,8 +5549,8 @@
   },
   "source": "free earnings text + transparent financial lexicon",
   "expected_delay": "source publication time",
-  "fetched_at": "2026-11-26T11:01:37+00:00",
-  "last_success_at": "2026-11-26T11:01:37+00:00"
+  "fetched_at": "2026-12-27T09:00:32+00:00",
+  "last_success_at": "2026-12-27T09:00:32+00:00"
  },
  "SU": {
   "_refresh_failure": {
@@ -14103,5 +14103,67 @@
   "expected_delay": "source publication time",
   "fetched_at": "2026-12-26T21:58:44+00:00",
   "last_success_at": "2026-12-26T21:58:44+00:00"
+ },
+ "CSX": {
+  "score": 57.0,
+  "direction": "positive",
+  "transcript_status": "prepared-only",
+  "analysis_method": "free_financial_lexicon_v1",
+  "current_tone": 51,
+  "previous_tone": 43,
+  "tone_shift": 8,
+  "hedging_shift": 1,
+  "qa_evasiveness_shift": null,
+  "qa_status": "not_available",
+  "cfo_tone_shift": null,
+  "cfo_weight": null,
+  "reason": "Free lexicon: positive/negative 76/43 vs 10/20; Q&A/CFO unavailable.",
+  "current_period": {
+   "period": "2026-11-17",
+   "filing_date": "2026-11-17",
+   "source": "SEC EDGAR 8-K exhibit",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/277948/000095010326017684/dp257074_ex1001.htm"
+  },
+  "previous_period": {
+   "period": "2026-10-21",
+   "filing_date": "2026-10-21",
+   "source": "SEC EDGAR 8-K exhibit",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/277948/000027794826000039/qfr_q32026.htm"
+  },
+  "source": "free earnings text + transparent financial lexicon",
+  "expected_delay": "source publication time",
+  "fetched_at": "2026-12-27T09:00:33+00:00",
+  "last_success_at": "2026-12-27T09:00:33+00:00"
+ },
+ "R": {
+  "score": 54.0,
+  "direction": "neutral",
+  "transcript_status": "prepared-only",
+  "analysis_method": "free_financial_lexicon_v1",
+  "current_tone": 65,
+  "previous_tone": 61,
+  "tone_shift": 4,
+  "hedging_shift": 0,
+  "qa_evasiveness_shift": null,
+  "qa_status": "not_available",
+  "cfo_tone_shift": null,
+  "cfo_weight": null,
+  "reason": "Free lexicon: positive/negative 39/8 vs 33/10; Q&A/CFO unavailable.",
+  "current_period": {
+   "period": "2026-10-22",
+   "filing_date": "2026-10-22",
+   "source": "SEC EDGAR 8-K exhibit",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/85961/000008596126000023/a3q26pressreleasedocument.htm"
+  },
+  "previous_period": {
+   "period": "2026-07-23",
+   "filing_date": "2026-07-23",
+   "source": "SEC EDGAR 8-K exhibit",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/85961/000008596126000020/a2q26pressreleasedocument.htm"
+  },
+  "source": "free earnings text + transparent financial lexicon",
+  "expected_delay": "source publication time",
+  "fetched_at": "2026-12-27T09:00:34+00:00",
+  "last_success_at": "2026-12-27T09:00:34+00:00"
  }
 }
