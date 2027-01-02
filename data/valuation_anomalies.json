@@ -1,7 +1,7 @@
 {
  "schema": "stock-radar-valuation-anomalies",
  "schema_version": 1,
- "generated_at": "2027-01-02T00:06:41+00:00",
+ "generated_at": "2027-01-02T03:39:10+00:00",
  "anomalies": [
   {
    "symbol": "NVDA",
@@ -1215,6 +1215,116 @@
     "price_to_sales": {
      "current": 4.2504,
      "own_5y_average": 3.8627,
+     "sector_median": 4.5879,
+     "sector_peer_count": 284
+    }
+   }
+  },
+  {
+   "symbol": "MRVL",
+   "name": "Marvell Technology, Inc.",
+   "price_local": 155.5399932861328,
+   "currency": "USD",
+   "gate": {
+    "status": "withheld_wide_range",
+    "max_deviation_pct": 50.0,
+    "max_width_factor": 1.5,
+    "observed_deviation_pct": 67.67,
+    "observed_width_factor": 2.1459,
+    "checks": {
+     "sector_model_supported": true,
+     "basis_broad": true,
+     "width_within_limit": false,
+     "deviation_within_limit": false
+    },
+    "reason": "Der faire Bereich ist breiter als Faktor 1.5. Der faire Bereich liegt mehr als 50% vom aktuellen Kurs entfernt."
+   },
+   "raw_fair_value_range": {
+    "lower": 43.2287,
+    "upper": 92.765,
+    "currency": "USD",
+    "method": "Direkte Fundamentalbewertung je Aktie aus Referenz-Multiples; der aktuelle Kurs wird nur anschließend verglichen",
+    "input_count": 2,
+    "implied_price_count": 6,
+    "components": [
+     {
+      "metric": "pe",
+      "reference_type": "sector_peers",
+      "reference_multiple": 28.4537,
+      "fundamental_input": "EPS je Aktie",
+      "implied_price": 87.352859
+     },
+     {
+      "metric": "ev_ebitda",
+      "reference_type": "sector_peers",
+      "reference_multiple": 18.961,
+      "fundamental_input": "EBITDA, Nettoverschuldung und Aktienzahl",
+      "implied_price": 67.184764
+     },
+     {
+      "metric": "price_to_fcf",
+      "reference_type": "issuer_history",
+      "reference_multiple": 57.7755,
+      "fundamental_input": "Free Cashflow je Aktie",
+      "implied_price": 92.764986
+     },
+     {
+      "metric": "price_to_fcf",
+      "reference_type": "sector_peers",
+      "reference_multiple": 26.7917,
+      "fundamental_input": "Free Cashflow je Aktie",
+      "implied_price": 43.017052
+     },
+     {
+      "metric": "price_to_sales",
+      "reference_type": "issuer_history",
+      "reference_multiple": 10.7293,
+      "fundamental_input": "Umsatz je Aktie",
+      "implied_price": 101.095
+     },
+     {
+      "metric": "price_to_sales",
+      "reference_type": "sector_peers",
+      "reference_multiple": 4.5879,
+      "fundamental_input": "Umsatz je Aktie",
+      "implied_price": 43.228706
+     }
+    ]
+   },
+   "metrics": {
+    "pe": {
+     "current": 97.2125,
+     "own_5y_average": null,
+     "sector_median": 28.4537,
+     "sector_peer_count": 229
+    },
+    "forward_pe": {
+     "current": 17.9746,
+     "own_5y_average": null,
+     "sector_median": 16.0702,
+     "sector_peer_count": 261
+    },
+    "peg": {
+     "current": null,
+     "own_5y_average": null,
+     "sector_median": null,
+     "sector_peer_count": 0
+    },
+    "ev_ebitda": {
+     "current": 43.743,
+     "own_5y_average": null,
+     "sector_median": 18.961,
+     "sector_peer_count": 250
+    },
+    "price_to_fcf": {
+     "current": 100.1686,
+     "own_5y_average": 57.7755,
+     "sector_median": 26.7917,
+     "sector_peer_count": 204
+    },
+    "price_to_sales": {
+     "current": 17.0692,
+     "own_5y_average": 10.7293,
      "sector_median": 4.5879,
      "sector_peer_count": 284
     }
@@ -7385,116 +7495,6 @@
      "own_5y_average": null,
      "sector_median": 3.5359,
      "sector_peer_count": 164
-    }
-   }
-  },
-  {
-   "symbol": "MRVL",
-   "name": "Marvell Technology, Inc.",
-   "price_local": 155.5399932861328,
-   "currency": "USD",
-   "gate": {
-    "status": "withheld_wide_range",
-    "max_deviation_pct": 50.0,
-    "max_width_factor": 1.5,
-    "observed_deviation_pct": 67.67,
-    "observed_width_factor": 2.1459,
-    "checks": {
-     "sector_model_supported": true,
-     "basis_broad": true,
-     "width_within_limit": false,
-     "deviation_within_limit": false
-    },
-    "reason": "Der faire Bereich ist breiter als Faktor 1.5. Der faire Bereich liegt mehr als 50% vom aktuellen Kurs entfernt."
-   },
-   "raw_fair_value_range": {
-    "lower": 43.2287,
-    "upper": 92.765,
-    "currency": "USD",
-    "method": "Direkte Fundamentalbewertung je Aktie aus Referenz-Multiples; der aktuelle Kurs wird nur anschließend verglichen",
-    "input_count": 2,
-    "implied_price_count": 6,
-    "components": [
-     {
-      "metric": "pe",
-      "reference_type": "sector_peers",
-      "reference_multiple": 28.4537,
-      "fundamental_input": "EPS je Aktie",
-      "implied_price": 87.352859
-     },
-     {
-      "metric": "ev_ebitda",
-      "reference_type": "sector_peers",
-      "reference_multiple": 18.961,
-      "fundamental_input": "EBITDA, Nettoverschuldung und Aktienzahl",
-      "implied_price": 67.184764
-     },
-     {
-      "metric": "price_to_fcf",
-      "reference_type": "issuer_history",
-      "reference_multiple": 57.7755,
-      "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 92.764986
-     },
-     {
-      "metric": "price_to_fcf",
-      "reference_type": "sector_peers",
-      "reference_multiple": 26.7917,
-      "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 43.017052
-     },
-     {
-      "metric": "price_to_sales",
-      "reference_type": "issuer_history",
-      "reference_multiple": 10.7293,
-      "fundamental_input": "Umsatz je Aktie",
-      "implied_price": 101.095
-     },
-     {
-      "metric": "price_to_sales",
-      "reference_type": "sector_peers",
-      "reference_multiple": 4.5879,
-      "fundamental_input": "Umsatz je Aktie",
-      "implied_price": 43.228706
-     }
-    ]
-   },
-   "metrics": {
-    "pe": {
-     "current": 97.2125,
-     "own_5y_average": null,
-     "sector_median": 28.4537,
-     "sector_peer_count": 229
-    },
-    "forward_pe": {
-     "current": 17.9746,
-     "own_5y_average": null,
-     "sector_median": 16.0702,
-     "sector_peer_count": 261
-    },
-    "peg": {
-     "current": null,
-     "own_5y_average": null,
-     "sector_median": null,
-     "sector_peer_count": 0
-    },
-    "ev_ebitda": {
-     "current": 43.743,
-     "own_5y_average": null,
-     "sector_median": 18.961,
-     "sector_peer_count": 250
-    },
-    "price_to_fcf": {
-     "current": 100.1686,
-     "own_5y_average": 57.7755,
-     "sector_median": 26.7917,
-     "sector_peer_count": 204
-    },
-    "price_to_sales": {
-     "current": 17.0692,
-     "own_5y_average": 10.7293,
-     "sector_median": 4.5879,
-     "sector_peer_count": 284
     }
    }
   },
@@ -24046,9 +24046,9 @@
      {
       "metric": "pe",
       "reference_type": "issuer_history",
-      "reference_multiple": 42.9515,
+      "reference_multiple": 42.9514,
       "fundamental_input": "EPS je Aktie",
-      "implied_price": 3192.584995
+      "implied_price": 3192.577562
      },
      {
       "metric": "pe",
@@ -24067,9 +24067,9 @@
      {
       "metric": "price_to_fcf",
       "reference_type": "issuer_history",
-      "reference_multiple": 249.5354,
+      "reference_multiple": 249.5353,
       "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 12872.577244
+      "implied_price": 12872.572086
      },
      {
       "metric": "price_to_fcf",
@@ -24097,7 +24097,7 @@
    "metrics": {
     "pe": {
      "current": 6.1341,
-     "own_5y_average": 42.9515,
+     "own_5y_average": 42.9514,
      "sector_median": 28.4537,
      "sector_peer_count": 229
     },
@@ -24121,7 +24121,7 @@
     },
     "price_to_fcf": {
      "current": 13.04,
-     "own_5y_average": 249.5354,
+     "own_5y_average": 249.5353,
      "sector_median": 26.7917,
      "sector_peer_count": 204
     },
@@ -35965,7 +35965,7 @@
     "annual_calculation": [
      {
       "period_end": "2022-12-31",
-      "price": 7396.2446,
+      "price": 7396.2441,
       "book_value_per_share": 1792.89,
       "price_to_book": 4.1253,
       "roe_pct": 18.4309,
@@ -35973,7 +35973,7 @@
      },
      {
       "period_end": "2023-12-31",
-      "price": 8333.6514,
+      "price": 8333.6504,
       "book_value_per_share": 1965.9798,
       "price_to_book": 4.2389,
       "roe_pct": 20.0693,
@@ -35981,7 +35981,7 @@
      },
      {
       "period_end": "2024-12-31",
-      "price": 8818.8789,
+      "price": 8818.8779,
       "book_value_per_share": 2130.5254,
       "price_to_book": 4.1393,
       "roe_pct": 20.8788,
@@ -46824,9 +46824,9 @@
      {
       "metric": "pe",
       "reference_type": "issuer_history",
-      "reference_multiple": 15.2558,
+      "reference_multiple": 15.2557,
       "fundamental_input": "EPS je Aktie",
-      "implied_price": 117.46966
+      "implied_price": 117.46889
      },
      {
       "metric": "pe",
@@ -46875,7 +46875,7 @@
    "metrics": {
     "pe": {
      "current": 16.4186,
-     "own_5y_average": 15.2558,
+     "own_5y_average": 15.2557,
      "sector_median": 28.4537,
      "sector_peer_count": 229
     },
@@ -54355,7 +54355,7 @@
      },
      {
       "period_end": "2023-12-31",
-      "price": 126.1538,
+      "price": 126.1539,
       "book_value_per_share": 408.3213,
       "price_to_book": 0.309,
       "roe_pct": 14.9893,
@@ -59427,7 +59427,7 @@
     "annual_calculation": [
      {
       "period_end": "2024-12-31",
-      "price": 185.6266,
+      "price": 185.6267,
       "book_value_per_share": 73.3707,
       "price_to_book": 2.53,
       "roe_pct": 23.4041,
@@ -59738,11 +59738,11 @@
       "book_value_per_share": 49.7245,
       "price_to_book": 4.3932,
       "roe_pct": 9.0021,
-      "pb_to_roe": 48.8019
+      "pb_to_roe": 48.8018
      },
      {
       "period_end": "2024-12-31",
-      "price": 278.1816,
+      "price": 278.1817,
       "book_value_per_share": 80.616,
       "price_to_book": 3.4507,
       "roe_pct": 7.2591,
@@ -59750,7 +59750,7 @@
      },
      {
       "period_end": "2025-12-31",
-      "price": 255.8427,
+      "price": 255.8426,
       "book_value_per_share": 90.7432,
       "price_to_book": 2.8194,
       "roe_pct": 6.4062,
@@ -67703,9 +67703,9 @@
      {
       "metric": "price_to_sales",
       "reference_type": "issuer_history",
-      "reference_multiple": 13676.5982,
+      "reference_multiple": 13676.5991,
       "fundamental_input": "Umsatz je Aktie",
-      "implied_price": 34.639788
+      "implied_price": 34.639791
      },
      {
       "metric": "price_to_sales",
@@ -67749,7 +67749,7 @@
     },
     "price_to_sales": {
      "current": 13243.1347,
-     "own_5y_average": 13676.5982,
+     "own_5y_average": 13676.5991,
      "sector_median": 8.027,
      "sector_peer_count": 71
     }
@@ -71859,9 +71859,9 @@
      {
       "metric": "price_to_fcf",
       "reference_type": "issuer_history",
-      "reference_multiple": 4.3041,
+      "reference_multiple": 4.3042,
       "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 54.900309
+      "implied_price": 54.901585
      },
      {
       "metric": "price_to_fcf",
@@ -71913,7 +71913,7 @@
     },
     "price_to_fcf": {
      "current": 6.4443,
-     "own_5y_average": 4.3041,
+     "own_5y_average": 4.3042,
      "sector_median": 23.1237,
      "sector_peer_count": 172
     },
@@ -82611,7 +82611,7 @@
     "annual_calculation": [
      {
       "period_end": "2023-12-31",
-      "price": 96.4036,
+      "price": 96.4037,
       "book_value_per_share": 77.0573,
       "price_to_book": 1.2511,
       "roe_pct": 15.2339,
@@ -82783,9 +82783,9 @@
      {
       "metric": "price_to_sales",
       "reference_type": "issuer_history",
-      "reference_multiple": 10.5202,
+      "reference_multiple": 10.5201,
       "fundamental_input": "Umsatz je Aktie",
-      "implied_price": 156.685484
+      "implied_price": 156.683994
      },
      {
       "metric": "price_to_sales",
@@ -82829,7 +82829,7 @@
     },
     "price_to_sales": {
      "current": 12.4067,
-     "own_5y_average": 10.5202,
+     "own_5y_average": 10.5201,
      "sector_median": 3.2341,
      "sector_peer_count": 198
     }
@@ -83010,9 +83010,9 @@
      {
       "metric": "price_to_sales",
       "reference_type": "issuer_history",
-      "reference_multiple": 1827.8168,
+      "reference_multiple": 1827.8171,
       "fundamental_input": "Umsatz je Aktie",
-      "implied_price": 218.578125
+      "implied_price": 218.578161
      },
      {
       "metric": "price_to_sales",
@@ -83056,7 +83056,7 @@
     },
     "price_to_sales": {
      "current": 754.9793,
-     "own_5y_average": 1827.8168,
+     "own_5y_average": 1827.8171,
      "sector_median": 8.027,
      "sector_peer_count": 71
     }
@@ -83192,7 +83192,7 @@
     "reason": "Der faire Bereich ist breiter als Faktor 1.5."
    },
    "raw_fair_value_range": {
-    "lower": 87.1304,
+    "lower": 87.1299,
     "upper": 142.1768,
     "currency": "USD",
     "method": "Direkte Fundamentalbewertung je Aktie aus Referenz-Multiples; der aktuelle Kurs wird nur anschließend verglichen",
@@ -83223,9 +83223,9 @@
      {
       "metric": "price_to_fcf",
       "reference_type": "issuer_history",
-      "reference_multiple": 16.4188,
+      "reference_multiple": 16.4187,
       "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 87.130442
+      "implied_price": 87.129911
      },
      {
       "metric": "price_to_fcf",
@@ -83277,7 +83277,7 @@
     },
     "price_to_fcf": {
      "current": 10.6047,
-     "own_5y_average": 16.4188,
+     "own_5y_average": 16.4187,
      "sector_median": 26.7917,
      "sector_peer_count": 204
     },
@@ -84331,7 +84331,7 @@
      },
      {
       "period_end": "2023-12-31",
-      "price": 318.1855,
+      "price": 318.1856,
       "book_value_per_share": 31.8003,
       "price_to_book": 10.0057,
       "roe_pct": 26.8253,
@@ -84606,9 +84606,9 @@
      {
       "metric": "price_to_fcf",
       "reference_type": "issuer_history",
-      "reference_multiple": 471.6688,
+      "reference_multiple": 471.6689,
       "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 3608.598923
+      "implied_price": 3608.599688
      },
      {
       "metric": "price_to_fcf",
@@ -84660,7 +84660,7 @@
     },
     "price_to_fcf": {
      "current": 10.3849,
-     "own_5y_average": 471.6688,
+     "own_5y_average": 471.6689,
      "sector_median": 12.411,
      "sector_peer_count": 43
     },
@@ -87574,7 +87574,7 @@
      },
      {
       "period_end": "2023-12-31",
-      "price": 179.8664,
+      "price": 179.8665,
       "book_value_per_share": 24.7781,
       "price_to_book": 7.2591,
       "roe_pct": 30.8096,
@@ -87590,7 +87590,7 @@
      },
      {
       "period_end": "2025-12-31",
-      "price": 181.5461,
+      "price": 181.5462,
       "book_value_per_share": 31.1431,
       "price_to_book": 5.8294,
       "roe_pct": 27.5497,
@@ -89821,9 +89821,9 @@
      {
       "metric": "price_to_sales",
       "reference_type": "issuer_history",
-      "reference_multiple": 1572.4449,
+      "reference_multiple": 1572.4452,
       "fundamental_input": "Umsatz je Aktie",
-      "implied_price": 53.962799
+      "implied_price": 53.962809
      },
      {
       "metric": "price_to_sales",
@@ -89867,7 +89867,7 @@
     },
     "price_to_sales": {
      "current": 1192.0704,
-     "own_5y_average": 1572.4449,
+     "own_5y_average": 1572.4452,
      "sector_median": 8.027,
      "sector_peer_count": 71
     }
@@ -90268,9 +90268,9 @@
      {
       "metric": "price_to_fcf",
       "reference_type": "issuer_history",
-      "reference_multiple": 36.0441,
+      "reference_multiple": 36.044,
       "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 306.682698
+      "implied_price": 306.681847
      },
      {
       "metric": "price_to_fcf",
@@ -90322,7 +90322,7 @@
     },
     "price_to_fcf": {
      "current": 22.9783,
-     "own_5y_average": 36.0441,
+     "own_5y_average": 36.044,
      "sector_median": 23.1237,
      "sector_peer_count": 172
     },
@@ -91072,9 +91072,9 @@
      {
       "metric": "price_to_fcf",
       "reference_type": "issuer_history",
-      "reference_multiple": 2991.6759,
+      "reference_multiple": 2991.6756,
       "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 19.223207
+      "implied_price": 19.223205
      },
      {
       "metric": "price_to_fcf",
@@ -91119,7 +91119,7 @@
     },
     "price_to_fcf": {
      "current": 12667.4188,
-     "own_5y_average": 2991.6759,
+     "own_5y_average": 2991.6756,
      "sector_median": 23.1237,
      "sector_peer_count": 172
     },
@@ -102718,9 +102718,9 @@
      {
       "metric": "price_to_fcf",
       "reference_type": "issuer_history",
-      "reference_multiple": 41.672,
+      "reference_multiple": 41.6721,
       "fundamental_input": "Free Cashflow je Aktie",
-      "implied_price": 437.062256
+      "implied_price": 437.063305
      },
      {
       "metric": "price_to_fcf",
@@ -102772,7 +102772,7 @@
     },
     "price_to_fcf": {
      "current": 18.6653,
-     "own_5y_average": 41.672,
+     "own_5y_average": 41.6721,
      "sector_median": 10.369,
      "sector_peer_count": 139
     },
@@ -105592,7 +105592,7 @@
     "annual_calculation": [
      {
       "period_end": "2023-12-31",
-      "price": 192.768,
+      "price": 192.7679,
       "book_value_per_share": 165.1986,
       "price_to_book": 1.1669,
       "roe_pct": 28.5866,
@@ -105638,7 +105638,7 @@
    },
    "raw_fair_value_range": {
     "lower": 199.448,
-    "upper": 213.9222,
+    "upper": 213.9223,
     "currency": "USD",
     "method": "Direkte Fundamentalbewertung je Aktie aus Referenz-Multiples; der aktuelle Kurs wird nur anschließend verglichen",
     "input_count": 1,

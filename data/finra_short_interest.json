@@ -1337,7 +1337,7 @@
  "_meta": {
   "schema": "stock-radar-finra-short-interest-cache",
   "schema_version": 1,
-  "written_at": "2027-01-02T00:05:31+00:00",
+  "written_at": "2027-01-02T03:37:46+00:00",
   "refreshed": 15
  },
  "ELV": {
@@ -2498,24 +2498,15 @@
   "last_success_at": "2026-11-27T01:56:00+00:00"
  },
  "KRYS": {
-  "score": 36.6,
+  "score": 39.8,
   "direction": "negative",
-  "settlement_date": "2026-11-30",
-  "short_position": 2956801.0,
-  "days_to_cover": 11.93,
-  "change_percent": -0.18,
-  "period_trend_pct": -7.74,
+  "settlement_date": "2026-12-15",
+  "short_position": 2819624.0,
+  "days_to_cover": 12.15,
+  "change_percent": -4.64,
+  "period_trend_pct": -15.78,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 3204909.0,
-    "previous_short_position": 3202260.0,
-    "average_daily_volume": 310636.0,
-    "days_to_cover": 10.32,
-    "change_percent": 0.08,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 3347813.0,
@@ -2578,13 +2569,22 @@
     "days_to_cover": 11.93,
     "change_percent": -0.18,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 2819624.0,
+    "previous_short_position": 2956801.0,
+    "average_daily_volume": 232094.0,
+    "days_to_cover": 12.15,
+    "change_percent": -4.64,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-16T19:35:57+00:00",
-  "last_success_at": "2026-12-16T19:35:57+00:00"
+  "fetched_at": "2027-01-02T03:37:04+00:00",
+  "last_success_at": "2027-01-02T03:37:04+00:00"
  },
  "PM": {
   "score": 55.1,
@@ -6770,33 +6770,15 @@
   "last_success_at": "2026-12-31T23:47:28+00:00"
  },
  "WELL": {
-  "score": 42.7,
-  "direction": "negative",
-  "settlement_date": "2026-11-13",
-  "short_position": 17302508.0,
-  "days_to_cover": 6.03,
-  "change_percent": -1.03,
-  "period_trend_pct": -2.23,
+  "score": 46.1,
+  "direction": "neutral",
+  "settlement_date": "2026-12-15",
+  "short_position": 15687687.0,
+  "days_to_cover": 5.79,
+  "change_percent": -1.88,
+  "period_trend_pct": -14.89,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-07-31",
-    "short_position": 17696568.0,
-    "previous_short_position": 19065952.0,
-    "average_daily_volume": 2990683.0,
-    "days_to_cover": 5.92,
-    "change_percent": -7.18,
-    "revision": false
-   },
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 17779188.0,
-    "previous_short_position": 17696568.0,
-    "average_daily_volume": 3392413.0,
-    "days_to_cover": 5.24,
-    "change_percent": 0.47,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 18431638.0,
@@ -6850,13 +6832,31 @@
     "days_to_cover": 6.03,
     "change_percent": -1.03,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-11-30",
+    "short_position": 15988779.0,
+    "previous_short_position": 17302508.0,
+    "average_daily_volume": 3336919.0,
+    "days_to_cover": 4.79,
+    "change_percent": -7.59,
+    "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 15687687.0,
+    "previous_short_position": 15988779.0,
+    "average_daily_volume": 2709030.0,
+    "days_to_cover": 5.79,
+    "change_percent": -1.88,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-07T13:22:38+00:00",
-  "last_success_at": "2026-12-07T13:22:38+00:00"
+  "fetched_at": "2027-01-02T03:37:28+00:00",
+  "last_success_at": "2027-01-02T03:37:28+00:00"
  },
  "CSX": {
   "score": 46.5,
@@ -12288,24 +12288,15 @@
   "last_success_at": "2026-10-02T02:25:18+00:00"
  },
  "MPLX": {
-  "score": 39.8,
+  "score": 42.2,
   "direction": "negative",
-  "settlement_date": "2026-11-30",
-  "short_position": 9244126.0,
-  "days_to_cover": 5.15,
-  "change_percent": -2.67,
-  "period_trend_pct": 23.93,
+  "settlement_date": "2026-12-15",
+  "short_position": 8673248.0,
+  "days_to_cover": 5.16,
+  "change_percent": -6.18,
+  "period_trend_pct": 18.06,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 7459259.0,
-    "previous_short_position": 7680934.0,
-    "average_daily_volume": 1580455.0,
-    "days_to_cover": 4.72,
-    "change_percent": -2.89,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 7346297.0,
@@ -12368,13 +12359,22 @@
     "days_to_cover": 5.15,
     "change_percent": -2.67,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 8673248.0,
+    "previous_short_position": 9244126.0,
+    "average_daily_volume": 1679327.0,
+    "days_to_cover": 5.16,
+    "change_percent": -6.18,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-17T22:11:22+00:00",
-  "last_success_at": "2026-12-17T22:11:22+00:00"
+  "fetched_at": "2027-01-02T03:37:18+00:00",
+  "last_success_at": "2027-01-02T03:37:18+00:00"
  },
  "NOK": {
   "score": 23.4,
@@ -21633,24 +21633,15 @@
   "last_success_at": "2026-11-03T23:34:25+00:00"
  },
  "GH": {
-  "score": 44.4,
-  "direction": "negative",
-  "settlement_date": "2026-11-30",
-  "short_position": 10080732.0,
-  "days_to_cover": 5.65,
-  "change_percent": 0.9,
-  "period_trend_pct": -9.93,
+  "score": 45.1,
+  "direction": "neutral",
+  "settlement_date": "2026-12-15",
+  "short_position": 10132805.0,
+  "days_to_cover": 5.18,
+  "change_percent": 0.52,
+  "period_trend_pct": -8.3,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 11191601.0,
-    "previous_short_position": 11416103.0,
-    "average_daily_volume": 1950524.0,
-    "days_to_cover": 5.74,
-    "change_percent": -1.97,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 11050208.0,
@@ -21713,13 +21704,22 @@
     "days_to_cover": 5.65,
     "change_percent": 0.9,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 10132805.0,
+    "previous_short_position": 10080732.0,
+    "average_daily_volume": 1955465.0,
+    "days_to_cover": 5.18,
+    "change_percent": 0.52,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-13T07:44:05+00:00",
-  "last_success_at": "2026-12-13T07:44:05+00:00"
+  "fetched_at": "2027-01-02T03:37:11+00:00",
+  "last_success_at": "2027-01-02T03:37:11+00:00"
  },
  "AXSM": {
   "score": 41.5,
@@ -22167,60 +22167,15 @@
   "last_success_at": "2026-11-28T06:09:08+00:00"
  },
  "HPE": {
-  "score": 59.5,
-  "direction": "positive",
-  "settlement_date": "2026-09-30",
-  "short_position": 50240337.0,
-  "days_to_cover": 2.45,
-  "change_percent": -10.22,
-  "period_trend_pct": -34.02,
+  "score": 54.3,
+  "direction": "neutral",
+  "settlement_date": "2026-12-15",
+  "short_position": 47070685.0,
+  "days_to_cover": 2.48,
+  "change_percent": -6.54,
+  "period_trend_pct": -14.89,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-06-15",
-    "short_position": 76148332.0,
-    "previous_short_position": 62145275.0,
-    "average_daily_volume": 51769489.0,
-    "days_to_cover": 1.47,
-    "change_percent": 22.53,
-    "revision": false
-   },
-   {
-    "settlement_date": "2026-06-30",
-    "short_position": 67772233.0,
-    "previous_short_position": 76148332.0,
-    "average_daily_volume": 27466779.0,
-    "days_to_cover": 2.47,
-    "change_percent": -11.0,
-    "revision": false
-   },
-   {
-    "settlement_date": "2026-07-15",
-    "short_position": 65104946.0,
-    "previous_short_position": 67772233.0,
-    "average_daily_volume": 19204989.0,
-    "days_to_cover": 3.39,
-    "change_percent": -3.94,
-    "revision": false
-   },
-   {
-    "settlement_date": "2026-07-31",
-    "short_position": 65183825.0,
-    "previous_short_position": 65104946.0,
-    "average_daily_volume": 15837410.0,
-    "days_to_cover": 4.12,
-    "change_percent": 0.12,
-    "revision": false
-   },
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 59572842.0,
-    "previous_short_position": 65183825.0,
-    "average_daily_volume": 17848738.0,
-    "days_to_cover": 3.34,
-    "change_percent": -8.61,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 55304252.0,
@@ -22247,13 +22202,58 @@
     "days_to_cover": 2.45,
     "change_percent": -10.22,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-10-15",
+    "short_position": 52153793.0,
+    "previous_short_position": 50240337.0,
+    "average_daily_volume": 21579678.0,
+    "days_to_cover": 2.42,
+    "change_percent": 3.81,
+    "revision": false
+   },
+   {
+    "settlement_date": "2026-10-30",
+    "short_position": 46411069.0,
+    "previous_short_position": 52153793.0,
+    "average_daily_volume": 15133864.0,
+    "days_to_cover": 3.07,
+    "change_percent": -11.01,
+    "revision": false
+   },
+   {
+    "settlement_date": "2026-11-13",
+    "short_position": 46887750.0,
+    "previous_short_position": 46411069.0,
+    "average_daily_volume": 15993644.0,
+    "days_to_cover": 2.93,
+    "change_percent": 1.03,
+    "revision": false
+   },
+   {
+    "settlement_date": "2026-11-30",
+    "short_position": 50363097.0,
+    "previous_short_position": 46887750.0,
+    "average_daily_volume": 23538839.0,
+    "days_to_cover": 2.14,
+    "change_percent": 7.41,
+    "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 47070685.0,
+    "previous_short_position": 50363097.0,
+    "average_daily_volume": 18991385.0,
+    "days_to_cover": 2.48,
+    "change_percent": -6.54,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-10-24T13:26:31+00:00",
-  "last_success_at": "2026-10-24T13:26:31+00:00"
+  "fetched_at": "2027-01-02T03:37:21+00:00",
+  "last_success_at": "2027-01-02T03:37:21+00:00"
  },
  "IRDM": {
   "score": 47.0,
@@ -26884,24 +26884,15 @@
   "last_success_at": "2026-12-27T08:58:52+00:00"
  },
  "RSG": {
-  "score": 46.0,
-  "direction": "neutral",
-  "settlement_date": "2026-11-30",
-  "short_position": 4680731.0,
-  "days_to_cover": 3.07,
-  "change_percent": -1.16,
-  "period_trend_pct": 11.21,
+  "score": 43.2,
+  "direction": "negative",
+  "settlement_date": "2026-12-15",
+  "short_position": 4721699.0,
+  "days_to_cover": 4.12,
+  "change_percent": 0.88,
+  "period_trend_pct": 11.45,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 4208778.0,
-    "previous_short_position": 3854610.0,
-    "average_daily_volume": 1400107.0,
-    "days_to_cover": 3.01,
-    "change_percent": 9.19,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 4236538.0,
@@ -26964,13 +26955,22 @@
     "days_to_cover": 3.07,
     "change_percent": -1.16,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 4721699.0,
+    "previous_short_position": 4680731.0,
+    "average_daily_volume": 1145960.0,
+    "days_to_cover": 4.12,
+    "change_percent": 0.88,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-17T08:34:35+00:00",
-  "last_success_at": "2026-12-17T08:34:35+00:00"
+  "fetched_at": "2027-01-02T03:37:32+00:00",
+  "last_success_at": "2027-01-02T03:37:32+00:00"
  },
  "ARQQ": {
   "score": 45.2,
@@ -46108,24 +46108,15 @@
   "last_success_at": "2026-12-09T14:57:13+00:00"
  },
  "ITT": {
-  "score": 49.3,
-  "direction": "neutral",
-  "settlement_date": "2026-11-30",
-  "short_position": 5233170.0,
-  "days_to_cover": 4.9,
-  "change_percent": -2.56,
-  "period_trend_pct": -21.14,
+  "score": 61.9,
+  "direction": "positive",
+  "settlement_date": "2026-12-15",
+  "short_position": 4081055.0,
+  "days_to_cover": 3.6,
+  "change_percent": -22.02,
+  "period_trend_pct": -36.83,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 6636410.0,
-    "previous_short_position": 7354476.0,
-    "average_daily_volume": 1081459.0,
-    "days_to_cover": 6.14,
-    "change_percent": -9.76,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 6460106.0,
@@ -46188,13 +46179,22 @@
     "days_to_cover": 4.9,
     "change_percent": -2.56,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 4081055.0,
+    "previous_short_position": 5233170.0,
+    "average_daily_volume": 1135131.0,
+    "days_to_cover": 3.6,
+    "change_percent": -22.02,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-17T22:12:01+00:00",
-  "last_success_at": "2026-12-17T22:12:01+00:00"
+  "fetched_at": "2027-01-02T03:36:57+00:00",
+  "last_success_at": "2027-01-02T03:36:57+00:00"
  },
  "PNFP": {
   "score": 33.2,
@@ -54118,24 +54118,15 @@
   "last_success_at": "2026-11-28T06:09:19+00:00"
  },
  "CTAS": {
-  "score": 32.0,
-  "direction": "negative",
-  "settlement_date": "2026-11-30",
-  "short_position": 12931295.0,
-  "days_to_cover": 6.59,
-  "change_percent": 11.06,
-  "period_trend_pct": 24.79,
+  "score": 47.2,
+  "direction": "neutral",
+  "settlement_date": "2026-12-15",
+  "short_position": 11637266.0,
+  "days_to_cover": 5.15,
+  "change_percent": -10.01,
+  "period_trend_pct": -0.14,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 10362405.0,
-    "previous_short_position": 11365170.0,
-    "average_daily_volume": 1805030.0,
-    "days_to_cover": 5.74,
-    "change_percent": -8.82,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 11653848.0,
@@ -54198,13 +54189,22 @@
     "days_to_cover": 6.59,
     "change_percent": 11.06,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 11637266.0,
+    "previous_short_position": 12931295.0,
+    "average_daily_volume": 2261369.0,
+    "days_to_cover": 5.15,
+    "change_percent": -10.01,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-15T16:53:45+00:00",
-  "last_success_at": "2026-12-15T16:53:45+00:00"
+  "fetched_at": "2027-01-02T03:37:14+00:00",
+  "last_success_at": "2027-01-02T03:37:14+00:00"
  },
  "NLY": {
   "score": 44.5,
@@ -67993,24 +67993,15 @@
   "last_success_at": "2026-12-15T14:10:43+00:00"
  },
  "MEDP": {
-  "score": 48.0,
+  "score": 47.5,
   "direction": "neutral",
-  "settlement_date": "2026-11-30",
-  "short_position": 1289689.0,
-  "days_to_cover": 5.48,
-  "change_percent": -3.7,
-  "period_trend_pct": -18.3,
+  "settlement_date": "2026-12-15",
+  "short_position": 1322423.0,
+  "days_to_cover": 4.91,
+  "change_percent": 2.54,
+  "period_trend_pct": -20.85,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 1578593.0,
-    "previous_short_position": 1746898.0,
-    "average_daily_volume": 206622.0,
-    "days_to_cover": 7.64,
-    "change_percent": -9.63,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 1670695.0,
@@ -68073,13 +68064,22 @@
     "days_to_cover": 5.48,
     "change_percent": -3.7,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 1322423.0,
+    "previous_short_position": 1289689.0,
+    "average_daily_volume": 269101.0,
+    "days_to_cover": 4.91,
+    "change_percent": 2.54,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-15T16:53:27+00:00",
-  "last_success_at": "2026-12-15T16:53:27+00:00"
+  "fetched_at": "2027-01-02T03:37:00+00:00",
+  "last_success_at": "2027-01-02T03:37:00+00:00"
  },
  "DT": {
   "score": 33.5,
@@ -76092,33 +76092,15 @@
   "last_success_at": "2026-12-31T03:51:17+00:00"
  },
  "BR": {
-  "score": 50.4,
-  "direction": "neutral",
-  "settlement_date": "2026-11-13",
-  "short_position": 3574950.0,
-  "days_to_cover": 2.68,
-  "change_percent": 0.14,
-  "period_trend_pct": -9.15,
+  "score": 30.9,
+  "direction": "negative",
+  "settlement_date": "2026-12-15",
+  "short_position": 4237323.0,
+  "days_to_cover": 2.84,
+  "change_percent": 24.36,
+  "period_trend_pct": 44.56,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-07-31",
-    "short_position": 3935035.0,
-    "previous_short_position": 4023079.0,
-    "average_daily_volume": 934311.0,
-    "days_to_cover": 4.21,
-    "change_percent": -2.19,
-    "revision": false
-   },
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 3327748.0,
-    "previous_short_position": 3935035.0,
-    "average_daily_volume": 1524826.0,
-    "days_to_cover": 2.18,
-    "change_percent": -15.43,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 2931225.0,
@@ -76172,13 +76154,31 @@
     "days_to_cover": 2.68,
     "change_percent": 0.14,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-11-30",
+    "short_position": 3407192.0,
+    "previous_short_position": 3574950.0,
+    "average_daily_volume": 1125649.0,
+    "days_to_cover": 3.03,
+    "change_percent": -4.69,
+    "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 4237323.0,
+    "previous_short_position": 3407192.0,
+    "average_daily_volume": 1492967.0,
+    "days_to_cover": 2.84,
+    "change_percent": 24.36,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-09T14:57:21+00:00",
-  "last_success_at": "2026-12-09T14:57:21+00:00"
+  "fetched_at": "2027-01-02T03:37:46+00:00",
+  "last_success_at": "2027-01-02T03:37:46+00:00"
  },
  "ITUB": {
   "score": 48.5,
@@ -76448,24 +76448,15 @@
   "last_success_at": "2026-12-09T08:05:55+00:00"
  },
  "MRNA": {
-  "score": 60.0,
-  "direction": "positive",
-  "settlement_date": "2026-11-30",
-  "short_position": 29920778.0,
-  "days_to_cover": 2.88,
-  "change_percent": -8.94,
-  "period_trend_pct": -43.34,
+  "score": 49.5,
+  "direction": "neutral",
+  "settlement_date": "2026-12-15",
+  "short_position": 30128130.0,
+  "days_to_cover": 4.42,
+  "change_percent": 0.69,
+  "period_trend_pct": -23.05,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 52809184.0,
-    "previous_short_position": 49768882.0,
-    "average_daily_volume": 5773145.0,
-    "days_to_cover": 9.15,
-    "change_percent": 6.11,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 39151532.0,
@@ -76528,13 +76519,22 @@
     "days_to_cover": 2.88,
     "change_percent": -8.94,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 30128130.0,
+    "previous_short_position": 29920778.0,
+    "average_daily_volume": 6814187.0,
+    "days_to_cover": 4.42,
+    "change_percent": 0.69,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-18T22:09:24+00:00",
-  "last_success_at": "2026-12-18T22:09:24+00:00"
+  "fetched_at": "2027-01-02T03:37:36+00:00",
+  "last_success_at": "2027-01-02T03:37:36+00:00"
  },
  "DLB": {
   "score": 37.7,
@@ -79563,24 +79563,15 @@
   "last_success_at": "2026-11-30T00:26:41+00:00"
  },
  "DG": {
-  "score": 50.1,
-  "direction": "neutral",
-  "settlement_date": "2026-11-30",
-  "short_position": 5402588.0,
-  "days_to_cover": 2.32,
-  "change_percent": 7.67,
-  "period_trend_pct": -17.0,
+  "score": 56.9,
+  "direction": "positive",
+  "settlement_date": "2026-12-15",
+  "short_position": 4868473.0,
+  "days_to_cover": 1.5,
+  "change_percent": -9.89,
+  "period_trend_pct": -17.31,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 6509120.0,
-    "previous_short_position": 7524336.0,
-    "average_daily_volume": 1858867.0,
-    "days_to_cover": 3.5,
-    "change_percent": -13.49,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 5887587.0,
@@ -79643,13 +79634,22 @@
     "days_to_cover": 2.32,
     "change_percent": 7.67,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 4868473.0,
+    "previous_short_position": 5402588.0,
+    "average_daily_volume": 3244661.0,
+    "days_to_cover": 1.5,
+    "change_percent": -9.89,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-11T12:12:33+00:00",
-  "last_success_at": "2026-12-11T12:12:33+00:00"
+  "fetched_at": "2027-01-02T03:37:25+00:00",
+  "last_success_at": "2027-01-02T03:37:25+00:00"
  },
  "ULTA": {
   "score": 40.9,
@@ -80720,24 +80720,15 @@
   "last_success_at": "2026-11-17T05:17:45+00:00"
  },
  "YMM": {
-  "score": 45.6,
-  "direction": "neutral",
-  "settlement_date": "2026-11-30",
-  "short_position": 22331689.0,
-  "days_to_cover": 2.15,
-  "change_percent": 4.91,
-  "period_trend_pct": 11.98,
+  "score": 41.0,
+  "direction": "negative",
+  "settlement_date": "2026-12-15",
+  "short_position": 25557664.0,
+  "days_to_cover": 3.14,
+  "change_percent": 14.45,
+  "period_trend_pct": 8.47,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 19942184.0,
-    "previous_short_position": 20147894.0,
-    "average_daily_volume": 5773729.0,
-    "days_to_cover": 3.45,
-    "change_percent": -1.02,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 23562878.0,
@@ -80800,13 +80791,22 @@
     "days_to_cover": 2.15,
     "change_percent": 4.91,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 25557664.0,
+    "previous_short_position": 22331689.0,
+    "average_daily_volume": 8142525.0,
+    "days_to_cover": 3.14,
+    "change_percent": 14.45,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-11T23:33:04+00:00",
-  "last_success_at": "2026-12-11T23:33:04+00:00"
+  "fetched_at": "2027-01-02T03:37:07+00:00",
+  "last_success_at": "2027-01-02T03:37:07+00:00"
  },
  "SBAC": {
   "score": 40.8,
@@ -81966,24 +81966,15 @@
   "last_success_at": "2026-11-14T22:32:20+00:00"
  },
  "VRSK": {
-  "score": 37.8,
+  "score": 21.1,
   "direction": "negative",
-  "settlement_date": "2026-11-30",
-  "short_position": 4399090.0,
-  "days_to_cover": 3.53,
-  "change_percent": 7.38,
-  "period_trend_pct": 33.03,
+  "settlement_date": "2026-12-15",
+  "short_position": 5950925.0,
+  "days_to_cover": 2.78,
+  "change_percent": 35.28,
+  "period_trend_pct": 75.46,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 3306943.0,
-    "previous_short_position": 4311764.0,
-    "average_daily_volume": 1376902.0,
-    "days_to_cover": 2.4,
-    "change_percent": -23.3,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 3391578.0,
@@ -82046,13 +82037,22 @@
     "days_to_cover": 3.53,
     "change_percent": 7.38,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 5950925.0,
+    "previous_short_position": 4399090.0,
+    "average_daily_volume": 2141364.0,
+    "days_to_cover": 2.78,
+    "change_percent": 35.28,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-18T02:29:36+00:00",
-  "last_success_at": "2026-12-18T02:29:36+00:00"
+  "fetched_at": "2027-01-02T03:37:43+00:00",
+  "last_success_at": "2027-01-02T03:37:43+00:00"
  },
  "APAM": {
   "score": 29.1,
@@ -84903,24 +84903,15 @@
   "last_success_at": "2027-01-02T00:04:40+00:00"
  },
  "NXST": {
-  "score": 57.3,
+  "score": 56.5,
   "direction": "positive",
-  "settlement_date": "2026-11-30",
-  "short_position": 1842419.0,
-  "days_to_cover": 5.29,
-  "change_percent": -23.2,
-  "period_trend_pct": -29.0,
+  "settlement_date": "2026-12-15",
+  "short_position": 1632539.0,
+  "days_to_cover": 3.34,
+  "change_percent": -11.39,
+  "period_trend_pct": -26.17,
   "period_count": 8,
   "periods": [
-   {
-    "settlement_date": "2026-08-14",
-    "short_position": 2595099.0,
-    "previous_short_position": 2233938.0,
-    "average_daily_volume": 368097.0,
-    "days_to_cover": 7.05,
-    "change_percent": 16.17,
-    "revision": false
-   },
    {
     "settlement_date": "2026-08-31",
     "short_position": 2211354.0,
@@ -84983,13 +84974,22 @@
     "days_to_cover": 5.29,
     "change_percent": -23.2,
     "revision": false
+   },
+   {
+    "settlement_date": "2026-12-15",
+    "short_position": 1632539.0,
+    "previous_short_position": 1842419.0,
+    "average_daily_volume": 488633.0,
+    "days_to_cover": 3.34,
+    "change_percent": -11.39,
+    "revision": false
    }
   ],
   "source": "FINRA consolidatedShortInterest",
   "expected_delay": "twice monthly; publication follows FINRA schedule",
   "limitations": "Short interest is reported twice monthly and is not real-time. Days-to-cover is FINRA-reported and capped by source conventions.",
-  "fetched_at": "2026-12-16T10:27:17+00:00",
-  "last_success_at": "2026-12-16T10:27:17+00:00"
+  "fetched_at": "2027-01-02T03:37:39+00:00",
+  "last_success_at": "2027-01-02T03:37:39+00:00"
  },
  "GXO": {
   "score": 50.7,
