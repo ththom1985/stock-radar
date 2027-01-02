@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 from datetime import datetime, timezone
+from statistics import median
 
 from .config import DATA
 from .persistence import atomic_write_json, load_json, schema_meta
@@ -20,6 +21,10 @@ MAX_MONTHS = 60
 MIN_FIVE_YEAR_MONTHS = 48
 MIN_ANNUAL_POINTS = 4
 MIN_HISTORY_METRICS = 2
+# v2 (audit 2026-12, K4/M2): annual SEC facts only (parser v3), split-consistent
+# per-share data, prices not dividend-adjusted, median instead of mean.
+BACKFILL_METHOD_VERSION = 2
+MIN_SEC_PARSER_VERSION = 3
 
 
 def _number(value):
@@ -30,28 +35,79 @@ def _number(value):
 
 
 def _close_on_or_before(frame, raw_date):
+    """Close on/before ``raw_date`` without dividend adjustment.
+
+    ``RawClose`` is Yahoo's split-adjusted, dividend-unadjusted close. The
+    dividend-adjusted ``Close`` made dividend payers look more expensive in
+    the past than they were (M2). The value is on today's share basis.
+    """
     try:
         target = datetime.fromisoformat(str(raw_date)).date()
     except (TypeError, ValueError):
         return None
-    if frame is None or getattr(frame, "empty", True) or "Close" not in frame:
+    if frame is None or getattr(frame, "empty", True):
         return None
-    available = [
-        float(value)
-        for timestamp, value in frame["Close"].dropna().items()
-        if timestamp.date() <= target and _number(value) is not None
-    ]
-    return available[-1] if available else None
+    column = "RawClose" if "RawClose" in frame else "Close" if "Close" in frame else None
+    if column is None:
+        return None
+    series = frame[column].dropna()
+    series = series[[timestamp.date() <= target for timestamp in series.index]]
+    if series.empty:
+        return None
+    # Require a quote close to the period end; a 5-year window may start later.
+    if (target - series.index[-1].date()).days > 10:
+        return None
+    try:
+        return _number(float(series.iloc[-1]))
+    except (TypeError, ValueError):
+        return None
+
+
+def _split_factor_after(frame, raw_date):
+    """Cumulative split ratio of all splits strictly after ``raw_date``.
+
+    Per-share SEC facts are stated on the share basis of their filing; the
+    price is on today's basis. NVDA's FY2022 EPS (filed 2022, before the 10:1
+    split of 2024) must be divided by 10 to match today's split-adjusted close.
+    """
+    try:
+        target = datetime.fromisoformat(str(raw_date)).date()
+    except (TypeError, ValueError):
+        return None
+    if frame is None or getattr(frame, "empty", True) or "Stock Splits" not in frame:
+        return 1.0
+    factor = 1.0
+    for timestamp, value in frame["Stock Splits"].items():
+        try:
+            ratio = _number(float(value))
+        except (TypeError, ValueError):
+            ratio = None
+        if ratio is not None and ratio != 1.0 and timestamp.date() > target:
+            factor *= ratio
+    return factor
 
 
 def _sec_annual_backfill(sec, frame):
     points = []
+    if (sec or {}).get("parser_version", 0) < MIN_SEC_PARSER_VERSION:
+        # Older reductions may contain quarterly values; wait for the refetch.
+        return points
     for annual in (sec or {}).get("annual") or []:
         price = _close_on_or_before(frame, annual.get("period_end"))
         if price is None:
             continue
         eps = _number(annual.get("diluted_eps"))
         shares = _number(annual.get("diluted_shares"))
+        if eps is not None:
+            factor = _split_factor_after(
+                frame, annual.get("diluted_eps_filed") or annual.get("filed")
+            )
+            eps = eps / factor if factor else None
+        if shares is not None:
+            factor = _split_factor_after(
+                frame, annual.get("diluted_shares_filed") or annual.get("filed")
+            )
+            shares = shares * factor if factor else None
         revenue = _number(annual.get("revenue"))
         free_cash_flow = _number(annual.get("free_cash_flow"))
         market_cap = price * shares if shares is not None else None
@@ -71,12 +127,14 @@ def _sec_annual_backfill(sec, frame):
             points.append(
                 {
                     "kind": "sec_annual_backfill",
+                    "method_version": BACKFILL_METHOD_VERSION,
+                    "period_start": annual.get("period_start"),
                     "period_end": annual.get("period_end"),
                     "filed": annual.get("filed"),
                     "metrics": metrics,
                     "source_families": [
-                        "SEC EDGAR Companyfacts",
-                        "completed adjusted daily prices",
+                        "SEC EDGAR Companyfacts (annual periods 350-380 days)",
+                        "completed split-adjusted, dividend-unadjusted daily closes",
                     ],
                 }
             )
@@ -114,6 +172,17 @@ def update_valuation_history(
             (sec_by_symbol or {}).get(symbol),
             (price_histories or {}).get(symbol),
         )
+        outdated = [
+            point
+            for point in history
+            if point.get("kind") == "sec_annual_backfill"
+            and point.get("method_version") != BACKFILL_METHOD_VERSION
+        ]
+        if outdated:
+            # Points of the old method (quarterly EPS, split mismatch,
+            # dividend-adjusted prices) are dropped, never averaged.
+            history = [point for point in history if point not in outdated]
+            changed = True
         if backfilled:
             retained = [
                 point
@@ -138,7 +207,11 @@ def update_valuation_history(
                     schema_version=1,
                     cadence="monthly",
                     retention_months=MAX_MONTHS,
-                    backfill="SEC annual facts plus completed adjusted daily prices",
+                    backfill=(
+                        "SEC annual facts (350-380 day periods) plus completed "
+                        "split-adjusted, dividend-unadjusted daily closes; median"
+                    ),
+                    backfill_method_version=BACKFILL_METHOD_VERSION,
                 ),
             },
             indent=1,
@@ -159,7 +232,12 @@ def payload_with_symbols(symbols):
 
 def five_year_averages(history, symbol):
     points = ((history or {}).get("symbols") or {}).get(symbol) or []
-    annual = [point for point in points if point.get("kind") == "sec_annual_backfill"]
+    annual = [
+        point
+        for point in points
+        if point.get("kind") == "sec_annual_backfill"
+        and point.get("method_version") == BACKFILL_METHOD_VERSION
+    ]
     monthly = [point for point in points if point.get("kind") != "sec_annual_backfill"]
     annual_counts = {}
     annual_result = {}
@@ -171,7 +249,7 @@ def five_year_averages(history, symbol):
         values = [value for value in values if value is not None]
         annual_counts[metric] = len(values)
         annual_result[metric] = (
-            round(sum(values) / len(values), 4)
+            round(median(values), 4)
             if len(values) >= MIN_ANNUAL_POINTS
             else None
         )
@@ -190,7 +268,7 @@ def five_year_averages(history, symbol):
         ]
         values = [value for value in values if value is not None]
         monthly_result[metric] = (
-            round(sum(values) / len(values), 4)
+            round(median(values), 4)
             if len(values) >= MIN_FIVE_YEAR_MONTHS
             else None
         )
@@ -209,6 +287,7 @@ def five_year_averages(history, symbol):
             metric for metric, value in monthly_result.items() if value is not None
         ],
         "complete": annual_complete or monthly_complete,
+        "aggregation": "median",
         "history_type": (
             "sec_annual_backfill"
             if annual_complete

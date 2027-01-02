@@ -656,6 +656,10 @@ def validate_insight_contract(
     return insight
 
 
+# "degraded" keeps research cards available but must be shown as a banner.
+USABLE_DATA_STATES = frozenset({"ok", "degraded"})
+
+
 def _percentile(values: list[float], q: float) -> float | None:
     if not values:
         return None
@@ -678,6 +682,7 @@ def build_data_status(
     feature_coverage: dict[str, dict[str, int]] | None = None,
     min_rank_coverage_pct: dict[str, float] | None = None,
     min_company_fundamental_coverage_pct: float = MIN_COMPANY_FUNDAMENTAL_COVERAGE_PCT,
+    previous_bar_dates: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     now = now or datetime.now(timezone.utc)
     today = now.date()
@@ -759,8 +764,42 @@ def build_data_status(
         "p95_days": _percentile(ages, 0.95),
         "max_days": max(ages) if ages else None,
     }
+    # Audit 2026-12 (K1): a market without a single fresh completed bar was
+    # silently dropped from the research lists while the run said "ok".
+    degraded_reasons = []
+    degraded_markets = {}
+    for market, scope in sorted((session_status.get("markets") or {}).items()):
+        if scope.get("total") and not scope.get("fresh"):
+            degraded_markets[market] = {
+                "total": scope["total"],
+                "fresh": 0,
+                "fresh_pct": 0.0,
+                "calendar": scope.get("calendar"),
+            }
+            degraded_reasons.append(
+                f"{market}: 0 % frische Tageskurse ({scope['total']} Titel); "
+                "Kurse dieses Marktes sind mindestens einen Handelstag alt und "
+                "fehlen in den Listen"
+            )
+    regressions = sorted(
+        str(row.get("symbol"))
+        for row in rows
+        if (previous_bar_dates or {}).get(str(row.get("symbol")))
+        and str(row.get("bar_date") or "") < previous_bar_dates[str(row.get("symbol"))]
+    )
+    if regressions:
+        degraded_reasons.append(
+            f"{len(regressions)} Titel haben einen älteren Tageskurs als der vorige "
+            "Datenstand (z. B. "
+            + ", ".join(regressions[:8])
+            + ")"
+        )
+    status = "blocked" if blockers else "degraded" if degraded_reasons else "ok"
     return {
-        "status": "blocked" if blockers else "ok",
+        "status": status,
+        "degraded_reasons": degraded_reasons,
+        "degraded_markets": degraded_markets,
+        "bar_date_regressions": regressions,
         "data_actionable": not blockers,
         "actionable": False,
         "actionable_reason": "deployed model is unvalidated; output is research context only",
@@ -922,7 +961,7 @@ def validate_output_contract(data: Any) -> dict[str, Any]:
     ):
         raise DataContractError("Sweet-spot metadata contract is invalid")
     expected_insight_enabled = (
-        status["status"] == "ok"
+        status["status"] in USABLE_DATA_STATES
         and status["data_actionable"] is True
         and not status["blocking_reasons"]
     )
@@ -1068,7 +1107,7 @@ def dashboard_gate(
     validate_output_contract(data)
     now = now or datetime.now(timezone.utc)
     reasons = list(data["data_status"].get("blocking_reasons") or [])
-    if data["data_status"].get("status") != "ok":
+    if data["data_status"].get("status") not in USABLE_DATA_STATES:
         reasons.append("data_status.status is not 'ok'")
     if data["data_status"].get("data_actionable") is not True:
         reasons.append("data_status.data_actionable is not true")

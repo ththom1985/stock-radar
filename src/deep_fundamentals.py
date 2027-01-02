@@ -12,6 +12,7 @@ from datetime import datetime, timezone, timedelta
 
 import yfinance as yf
 
+from .altman import MODEL_VERSION as ALTMAN_MODEL_VERSION, statement_components
 from .config import DATA
 from .persistence import atomic_write_json, cache_failure, load_json, schema_meta, utc_now
 
@@ -93,29 +94,28 @@ def _piotroski(inc, bs, cf):
     return (pts, n)
 
 
-def _altman_z(inc, bs, market_cap):
-    ta = _row(bs, ["Total Assets"], 0)
-    ca = _row(bs, ["Current Assets", "Total Current Assets"], 0)
-    cl = _row(bs, ["Current Liabilities", "Total Current Liabilities"], 0)
-    re = _row(bs, ["Retained Earnings"], 0)
-    tl = _row(bs, ["Total Liabilities Net Minority Interest", "Total Liab", "Total Liabilities"], 0)
-    ebit = _row(inc, ["EBIT", "Operating Income", "Total Operating Income As Reported"], 0)
-    sales = _row(inc, ["Total Revenue", "Operating Revenue"], 0)
-    if not ta or not tl or ca is None or cl is None or not market_cap:
-        return None
+def _financial_currency(ticker):
+    """Reporting currency of the statements (may differ from the quote, e.g. ADRs)."""
     try:
-        A = (ca - cl) / ta
-        B = (re / ta) if re is not None else 0
-        C = (ebit / ta) if ebit is not None else 0
-        D = market_cap / tl
-        E = (sales / ta) if sales else 0
-        return round(1.2 * A + 1.4 * B + 3.3 * C + 0.6 * D + 1.0 * E, 2)
-    except Exception:  # noqa: BLE001
+        info = ticker.get_info() if hasattr(ticker, "get_info") else ticker.info
+        value = (info or {}).get("financialCurrency")
+        return str(value) if value else None
+    except Exception:  # noqa: BLE001 - provider errors vary
         return None
+
+
+def _needs_refresh(entry):
+    # Audit 2026-12 (K5): records from the old Altman formula (missing items
+    # counted as 0, market cap in quote currency) are refreshed with raw items.
+    return entry.get("altman_model_version") != ALTMAN_MODEL_VERSION
 
 
 def fetch_deep(symbols, market_caps, max_new=MAX_NEW_PER_RUN, verbose=True):
-    """Return {symbol: {piotroski, piotroski_n, altman_z}}. Bounded & cached."""
+    """Return {symbol: {piotroski, piotroski_n, altman_components, ...}}. Bounded & cached.
+
+    ``market_caps`` is kept for call compatibility; Altman needs it only at
+    assessment time (src.altman), after currency conversion.
+    """
     cache = _load()
     cutoff = datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)
     stale = []
@@ -125,12 +125,19 @@ def fetch_deep(symbols, market_caps, max_new=MAX_NEW_PER_RUN, verbose=True):
             stale.append(s)
             continue
         try:
-            if datetime.fromisoformat(e.get("fetched_at", "1970-01-01T00:00:00+00:00")) < cutoff:
+            if (
+                datetime.fromisoformat(e.get("fetched_at", "1970-01-01T00:00:00+00:00")) < cutoff
+                or _needs_refresh(e)
+            ):
                 stale.append(s)
         except Exception:  # noqa: BLE001
             stale.append(s)
 
-    todo = stale[:max_new]
+    # Model upgrade (Altman v2): allow an extra bounded batch per run so the
+    # cache is rebuilt in about two weeks instead of four.
+    upgrades = sum(1 for s in stale if cache.get(s) and _needs_refresh(cache[s]))
+    extra = min(upgrades, int(os.environ.get("STOCK_RADAR_DEEP_UPGRADE_MAX", "60")))
+    todo = stale[:max_new + extra]
     if verbose:
         print(f"Deep fundamentals (Piotroski/Altman): {len(symbols) - len(stale)} cached, "
               f"refreshing {len(todo)} of {len(stale)} ...")
@@ -143,7 +150,11 @@ def fetch_deep(symbols, market_caps, max_new=MAX_NEW_PER_RUN, verbose=True):
             rec = {"fetched_at": utc_now(), "last_success_at": utc_now()}
             rec["piotroski"] = pio if pion >= 5 else None
             rec["piotroski_n"] = pion
-            rec["altman_z"] = _altman_z(inc, bs, market_caps.get(sym))
+            # The score itself is computed in src.altman with sector, country
+            # and FX context; the cache keeps auditable raw items only.
+            rec["altman_components"] = statement_components(inc, bs)
+            rec["financial_currency"] = _financial_currency(t)
+            rec["altman_model_version"] = ALTMAN_MODEL_VERSION
             cache[sym] = rec
         except Exception as exc:  # noqa: BLE001
             cache[sym] = cache_failure(cache.get(sym), exc)
